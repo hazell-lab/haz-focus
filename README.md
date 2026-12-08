@@ -74,7 +74,7 @@ HazFocus uses one sans family (Inter) with weight and size for hierarchy, cool s
 ## Folder structure
 
 ```text
-Haz-Focus/
+haz-focus/
 ├── index.html
 ├── manifest.webmanifest   # install settings and icons
 ├── sw.js                  # service worker for offline use
@@ -83,7 +83,7 @@ Haz-Focus/
 ├── package.json           # test tools only, the app has no build step
 ├── playwright.config.js
 ├── .github/workflows/
-│   └── tests.yml          # runs the tests on every push
+│   └── tests.yml          # runs the tests and publishes to GitHub Pages
 ├── tests/                 # playwright tests
 ├── css/
 │   └── style.css
@@ -102,12 +102,15 @@ Haz-Focus/
    ```bash
    git clone https://github.com/hazell-lab/haz-focus.git
    ```
-2. Open the `Haz-Focus` folder in **VS Code**.
-3. Install the **Live Server** extension if you do not have it yet.
-4. Right-click `index.html` and choose **Open with Live Server**.
-5. The app opens in your browser at `http://127.0.0.1:5500`.
+2. Install the dependencies and start a local server:
+   ```bash
+   cd haz-focus
+   npm install
+   npm start
+   ```
+3. Open `http://127.0.0.1:4173` in your browser.
 
-You can also open `index.html` directly in a browser. Installing the app and offline use need it to be served over `http` or `https` (Live Server or GitHub Pages), not opened as a file. An internet connection is needed for the Google Fonts the first time (the app falls back to system fonts without it).
+Without Node.js, open the `haz-focus` folder in **VS Code**, install the **Live Server** extension, right-click `index.html` and choose **Open with Live Server** (it opens at `http://127.0.0.1:5500`). You can also open `index.html` directly in a browser. Installing the app and offline use need it to be served over `http` or `https` (`npm start`, Live Server or GitHub Pages), not opened as a file. An internet connection is needed for the Google Fonts the first time (the app falls back to system fonts without it).
 
 ## Testing
 
@@ -118,7 +121,7 @@ npm install
 npm test
 ```
 
-Locally the tests use your installed Google Chrome. On GitHub, the workflow in `.github/workflows/tests.yml` installs Chromium and runs them on every push and pull request.
+Locally the tests use your installed Google Chrome. On GitHub, the workflow in `.github/workflows/tests.yml` installs Chromium and runs them on every push to `main` and on every pull request.
 
 ## Deploying
 
