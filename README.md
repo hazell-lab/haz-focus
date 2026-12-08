@@ -90,7 +90,8 @@ haz-focus/
 ├── js/
 │   └── script.js
 ├── assets/
-│   └── icons/             # favicon and app icons
+│   ├── icons/             # favicon and app icons
+│   └── og-image.png       # preview image for shared links
 └── docs/
     ├── screenshot.png
     └── slate-teal/
