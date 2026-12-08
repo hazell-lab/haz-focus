@@ -4,7 +4,7 @@ A calm task and focus workspace built with plain HTML, CSS and JavaScript. Insta
 
 [![Tests](https://github.com/hazell-lab/haz-focus/actions/workflows/tests.yml/badge.svg)](https://github.com/hazell-lab/haz-focus/actions/workflows/tests.yml)
 
-**[🔗 Live Demo](https://hazell-lab.github.io/haz-focus/)** · [Source code](https://github.com/hazell-lab/haz-focus) · [Portfolio](https://hazimaqil-portfolio.netlify.app)
+**[🔗 Live Demo](https://hazell-lab.github.io/haz-focus/)** · [Source code](https://github.com/hazell-lab/haz-focus) · [Portfolio](https://hazell-lab.github.io)
 
 ![HazFocus dashboard with agenda, areas and the last 7 days](docs/screenshot.png)
 
@@ -152,6 +152,6 @@ All paths in the app are relative, so it works from a subfolder like `/haz-focus
 
 Built by **Hazim Aqil**, Software Engineering student at the German-Malaysian Institute (GMI).
 
-- Portfolio: [hazimaqil-portfolio.netlify.app](https://hazimaqil-portfolio.netlify.app)
+- Portfolio: [hazell-lab.github.io](https://hazell-lab.github.io)
 - GitHub: [@hazell-lab](https://github.com/hazell-lab)
 - LinkedIn: [mdhazimaqil](https://www.linkedin.com/in/mdhazimaqil/)
