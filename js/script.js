@@ -7,7 +7,7 @@ const FOCUS_KEY = "HazFocus-focus";
 const FOCUS_SETTINGS_KEY = "HazFocus-focus-settings";
 const FOCUS_LOG_KEY = "HazFocus-focus-log";
 const FOCUS_HISTORY_KEY = "HazFocus-focus-history";
-const DEFAULT_NAME = "Hazim Aqil";
+const DEFAULT_NAME = "";
 
 // labels and settings
 const statuses = ["todo", "inprogress", "completed"];
@@ -218,7 +218,7 @@ function getGreeting() {
   return "Good evening";
 }
 
-// get the saved name, the default name is used until the user changes it
+// get the saved name, blank until the user sets one in settings
 function getUserName() {
   const saved = readStorage(NAME_KEY);
   return saved === null ? DEFAULT_NAME : saved;
