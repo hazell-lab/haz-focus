@@ -1,6 +1,6 @@
 // service worker: lets hazfocus open without a connection
 // bump the version when the list of files changes
-const CACHE = "hazfocus-v6";
+const CACHE = "hazfocus-v7";
 const FONT_CACHE = "hazfocus-fonts-v1";
 
 const APP_FILES = [
@@ -97,7 +97,8 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  if (url.origin !== self.location.origin) {
+  // videos are loaded in pieces, the browser does that better on its own
+  if (url.origin !== self.location.origin || request.destination === "video") {
     return;
   }
 

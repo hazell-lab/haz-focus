@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case study | HazFocus</title>
+  <meta name="description" content="How HazFocus went from a task board to a planner built around time: the problem, the decisions and what they cost, what broke, and measured results.">
+
+  <!-- link preview for social media and chat apps -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="HazFocus">
+  <meta property="og:title" content="Case study: a to-do list that knows what time it is">
+  <meta property="og:description" content="The problem, the decisions and what they cost, what broke, and measured results.">
+  <meta property="og:url" content="https://hazell-lab.github.io/haz-focus/case-study.html">
+  <meta property="og:image" content="https://hazell-lab.github.io/haz-focus/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The HazFocus dashboard with the time, planned tasks on a line of hours and an agenda">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://hazell-lab.github.io/haz-focus/case-study.html">
+
+  <meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1511" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/case-study.css">
+
+  <!-- the same theme as the app -->
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("HazFocus-theme");
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#story">Skip to content</a>
+
+  <div class="study">
+    <header class="study-bar">
+      <a class="study-brand" href="./">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12V5.5a6.5 6.5 0 0 1 3.25 12.13z" fill="currentColor" stroke="none"/></svg>
+        HazFocus
+      </a>
+      <nav aria-label="case study">
+        <a href="./">Open the app</a>
+        <a href="https://github.com/hazell-lab/haz-focus">Source code</a>
+      </nav>
+    </header>
+
+    <main id="story" tabindex="-1">
+      <div class="study-open">
+        <h1>A to-do list that knows what time it is</h1>
+        <p class="study-lede">HazFocus started as a task board with a focus timer next to it. This is how it became one tool that plans a day by the hour, and then shows how long things really took.</p>
+        <p class="study-byline">Built by <a href="https://hazell-lab.github.io">Hazim Aqil</a> with plain HTML, CSS and JavaScript</p>
+      </div>
+
+      <figure class="study-demo">
+        <video controls muted playsinline preload="metadata" width="1280" height="800" poster="assets/case-study/demo-poster.webp" aria-label="Demo of HazFocus, 24 seconds, no sound" aria-describedby="demo-steps">
+          <source src="assets/case-study/demo.mp4" type="video/mp4">
+          <a href="assets/case-study/demo.mp4">Watch the demo</a>
+        </video>
+        <ol class="study-steps" id="demo-steps">
+          <li><time datetime="PT1S">0:01</time>One typed line becomes a task with a date, category, priority and length.</li>
+          <li><time datetime="PT7S">0:07</time>The day is filled with what is due, and each task gets a start time.</li>
+          <li><time datetime="PT11S">0:11</time>A focus session runs on the dial, from 25 minutes down to 5.</li>
+          <li><time datetime="PT18S">0:18</time>Light turns to dark, and the plan has moved along with the clock.</li>
+        </ol>
+        <figcaption>Recorded in the app with its sample tasks. Only the focus session is sped up. There is no sound.</figcaption>
+      </figure>
+
+      <section class="study-part" aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <div class="study-body">
+          <p>The first version could say what had to be done, but not whether it would fit. A day with ten tasks looked as doable as a day with two, and nothing on the screen knew that it was already four in the afternoon.</p>
+          <p>A review of the live app found more gaps of the same kind:</p>
+          <ul>
+            <li>The timer counted minutes, but forgot which task they were for.</li>
+            <li>Today left out overdue tasks and listed finished ones, so it disagreed with the dashboard.</li>
+            <li>Tasks lived in one browser. Moving them meant downloading a file and restoring it by hand.</li>
+            <li>It looked like many other apps: rounded white cards in slate and teal.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="study-part" aria-labelledby="look">
+        <h2 id="look">Giving time one look</h2>
+        <div class="study-body">
+          <p>In the redesign, time always looks the same: marigold on a deep green clock face. On the dashboard it is a line of real hours, where each task takes up the time it needs, breaks included. On the focus page it is a kitchen timer dial, where a 25 minute session fills 25 minutes of the dial.</p>
+          <p>Everything around it went quiet to make room: flat surfaces, one typeface, and lists set like a timetable. Red is kept for overdue and high priority.</p>
+        </div>
+        <div class="study-pair">
+          <figure>
+            <img src="assets/case-study/before.webp" width="1200" height="833" loading="lazy" alt="The old dashboard: white rounded cards with teal buttons, an agenda and number tiles, and no sign of the current time">
+            <figcaption>Before: what is due, but not when there is time for it.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/case-study/after.webp" width="1200" height="833" loading="lazy" alt="The new dashboard: a deep green panel shows 09:20 and three planned tasks on a line of hours, above a flat agenda">
+            <figcaption>After: the day comes first, with three tasks at their real times.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="study-part" aria-labelledby="decisions">
+        <h2 id="decisions">Decisions, and what they cost</h2>
+        <div class="study-body">
+          <div class="study-row">
+            <h3>No framework</h3>
+            <p>The project was a way to practise the basics, so it uses browser modules and no build step. When the main script reached about 3,000 lines, it was split into small modules by topic before any new feature was added.</p>
+            <p class="study-cost">The cost: updating the page is written by hand, and the app no longer opens straight from a file on disk.</p>
+          </div>
+          <div class="study-row">
+            <h3>Plans count the breaks too</h3>
+            <p>Two focus sessions are not 50 minutes, because there is a break in between. A plan uses the same session and break lengths as the timer, so the finish time it gives is one you could really reach.</p>
+            <p class="study-cost">The cost: every task needs a length. Quick add makes that two characters, and after three finished tasks in a category the app says how earlier estimates turned out.</p>
+          </div>
+          <div class="study-row">
+            <h3>Saved in the browser first</h3>
+            <p>Sync came last and stayed optional. Every change is saved on the device straight away, and only the difference is sent to the account. The app works the same offline or without an account.</p>
+            <p class="study-cost">The cost: two devices can disagree. The newest change to a task wins, so if both edit the same task offline, the older edit is lost.</p>
+          </div>
+          <div class="study-row">
+            <h3>The database makes the rules</h3>
+            <p>Anyone can read the code of a web app, so the app is not trusted to protect anything. Postgres itself checks that people only reach their own records, decides which change is newest, and does not let a device with a fast clock win forever.</p>
+            <p class="study-cost">The cost: those rules need testing too. The tests run the real database file in a small Postgres, without needing an account.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="study-part" aria-labelledby="broke">
+        <h2 id="broke">What broke</h2>
+        <div class="study-body">
+          <div class="study-row">
+            <h3>820 animations for one click</h3>
+            <p>Switching between light and dark felt rough. Every element was fading on its own, and text waited for the element around it to finish first. Now the page fades as one picture.</p>
+            <figure class="study-frames">
+              <p><span>Before</span><span>22 frames in one second</span></p>
+              <svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6V44M328 6V44M347 6V44M779 6V44M884 6V44M891 6V44M897 6V44M902 6V44M908 6V44M915 6V44M922 6V44M929 6V44M936 6V44M943 6V44M950 6V44M958 6V44M964 6V44M971 6V44M978 6V44M985 6V44M992 6V44M999 6V44"/></svg>
+              <p><span>After</span><span>121 frames in one second</span></p>
+              <svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><path d="M3 6V44M114 6V44M129 6V44M136 6V44M142 6V44M149 6V44M156 6V44M163 6V44M170 6V44M177 6V44M184 6V44M191 6V44M198 6V44M205 6V44M212 6V44M218 6V44M226 6V44M232 6V44M239 6V44M247 6V44M253 6V44M261 6V44M267 6V44M274 6V44M288 6V44M289 6V44M295 6V44M302 6V44M309 6V44M316 6V44M323 6V44M330 6V44M337 6V44M344 6V44M351 6V44M358 6V44M365 6V44M372 6V44M378 6V44M385 6V44M393 6V44M400 6V44M456 6V44M462 6V44M469 6V44M476 6V44M483 6V44M490 6V44M497 6V44M504 6V44M510 6V44M517 6V44M524 6V44M531 6V44M538 6V44M545 6V44M554 6V44M559 6V44M566 6V44M573 6V44M580 6V44M587 6V44M595 6V44M601 6V44M608 6V44M615 6V44M622 6V44M628 6V44M636 6V44M643 6V44M650 6V44M656 6V44M663 6V44M671 6V44M677 6V44M684 6V44M692 6V44M698 6V44M705 6V44M712 6V44M719 6V44M726 6V44M733 6V44M740 6V44M747 6V44M754 6V44M761 6V44M768 6V44M775 6V44M782 6V44M789 6V44M796 6V44M803 6V44M810 6V44M817 6V44M823 6V44M830 6V44M837 6V44M844 6V44M852 6V44M859 6V44M865 6V44M872 6V44M879 6V44M886 6V44M893 6V44M900 6V44M907 6V44M914 6V44M921 6V44M928 6V44M935 6V44M942 6V44M949 6V44M956 6V44M963 6V44M970 6V44M977 6V44M984 6V44M990 6V44M997 6V44"/></svg>
+              <figcaption>Each mark is one frame the browser drew in the second after the click. Middle one of three runs, in Chrome with the processor slowed down 4 times.</figcaption>
+            </figure>
+          </div>
+          <div class="study-row">
+            <h3>A page that jumped while loading</h3>
+            <p>Measuring the live site for this case study showed that the empty page was drawn first and then pushed down by its own content. The layout shift score reached 0.66 on a desktop screen, where anything above 0.1 needs work. The content now appears in one go. On a local copy with slowed-down scripts, that took the dashboard from between 0.60 and 0.76 to 0.001 or less at four screen widths.</p>
+          </div>
+          <div class="study-row">
+            <h3>“Synced”, but not yet</h3>
+            <p>Two sync tests passed locally and failed on GitHub’s slower machine. They were right to: after pressing Sync now, the old “Synced” message stayed until the sync had really started. The app now says so at once, and a new test makes it wait on purpose.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="study-part" aria-labelledby="results">
+        <h2 id="results">Results</h2>
+        <div class="study-body">
+          <dl class="study-facts">
+            <div><dt>Tests</dt><dd>About 100 automated tests, run on a desktop and a phone screen. The site is only published when they pass.</dd></div>
+            <div><dt>Accessibility</dt><dd>Lighthouse scores 100 on the live dashboard. The main pages are also checked in both themes by the tests, and controls are at least 44 pixels on touch screens.</dd></div>
+            <div><dt>Size</dt><dd>181 KiB for the first visit, fonts included. Nothing is installed to run it: no framework and no library.</dd></div>
+            <div><dt>Offline</dt><dd>Opens and saves without a connection after the first visit, and can be installed like an app.</dd></div>
+          </dl>
+          <p class="study-cost">Lighthouse 13.9.1, six runs on the live site on 23 December 2026: accessibility, best practices and SEO were 100 every time. Performance was 71 to 93, held back by the jump described above.</p>
+        </div>
+      </section>
+
+      <section class="study-part" aria-labelledby="open">
+        <h2 id="open">Still open</h2>
+        <div class="study-body">
+          <ul>
+            <li>Nobody has been watched using it yet. Whether planning by the hour helps people is still an idea, not a result.</li>
+            <li>It was tested in Chrome with simulated touch, not on a range of real phones and browsers.</li>
+            <li>Sync was checked against the real database with a simulated second device.</li>
+            <li>The free database pauses after a week without use. The app keeps working then, but sync waits.</li>
+          </ul>
+          <p>The next step is to watch a few people plan a real day with it, before adding anything else.</p>
+          <div class="study-end">
+            <a class="btn btn-primary" href="./">Open the app</a>
+            <a class="btn btn-ghost" href="https://github.com/hazell-lab/haz-focus">Read the code</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
