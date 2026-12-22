@@ -60,7 +60,7 @@ test("the clock moves on and the line works past midnight", async ({ page }) => 
   await expect(page.locator("#day-clock")).toHaveText("23:50");
   await expect(page.locator(".day-hour").filter({ hasText: /^0$/ })).toHaveCount(1);
   await expect(page.locator(".day-hour").filter({ hasText: /^2[4-9]$/ })).toHaveCount(0);
-  await page.clock.runFor(16 * 60000);
+  await page.clock.fastForward(16 * 60000);
   await expect(page.locator("#day-clock")).toHaveText("00:06");
   await expect(page.locator(".day-now")).toBeVisible();
 });
@@ -83,7 +83,7 @@ test("the dial fills the minutes that are left", async ({ page }) => {
   expect(await dialShare(page)).toBeCloseTo((25 / 60) * 100, 1);
 
   await page.locator("#timer-toggle").click();
-  await page.clock.runFor(10 * 60000);
+  await page.clock.fastForward(10 * 60000);
   expect(await dialShare(page)).toBeCloseTo((15 / 60) * 100, 0);
 });
 

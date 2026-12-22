@@ -88,7 +88,7 @@ test("fill my day adds what fits, most pressing first, with times and breaks", a
   await page.selectOption("#plan-time", "60");
   await expect(page.locator("#plan-summary")).toContainText("55 min more than you have");
   // the clock keeps moving while the page is open
-  await page.clock.runFor(60 * 1000);
+  await page.clock.fastForward(60 * 1000);
   await expect(page.locator(".plan-time").first()).toHaveText("10:01");
 
   await page.reload();

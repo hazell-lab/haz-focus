@@ -71,6 +71,7 @@ export const dropLists = document.querySelectorAll(".task-list");
 export const accountSection = document.getElementById("account-section");
 export const accountTitle = document.getElementById("account-title");
 export const accountStatus = document.getElementById("account-status");
+export const accountLive = document.getElementById("account-live");
 export const accountSignInBtn = document.getElementById("account-sign-in");
 export const accountSyncBtn = document.getElementById("account-sync");
 export const accountSignOutBtn = document.getElementById("account-sign-out");

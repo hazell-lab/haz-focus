@@ -1,4 +1,4 @@
-// test settings: runs every spec on a desktop and a phone screen
+// test settings: runs every spec on a desktop and a phone screen in chrome, and on an iphone screen in safari's engine
 const { defineConfig, devices } = require("@playwright/test");
 
 // locally use the installed chrome, in ci use the chromium that playwright installs
@@ -20,7 +20,8 @@ module.exports = defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel } },
-    { name: "phone", use: { ...devices["Pixel 7"], channel } }
+    { name: "phone", use: { ...devices["Pixel 7"], channel } },
+    { name: "iphone", use: { ...devices["iPhone 13"] } }
   ],
   webServer: process.env.BASE_URL
     ? undefined

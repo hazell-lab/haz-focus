@@ -5,6 +5,7 @@ import { openConfirm } from "./dialogs.js";
 import {
   accountDeleteBtn,
   accountDeleteRow,
+  accountLive,
   accountOther,
   accountReplaceBtn,
   accountSection,
@@ -35,6 +36,23 @@ function describeStatus() {
   return statusTexts[status.name];
 }
 
+// the automatic sync every minute is only worth hearing about when something is wrong
+function announceStatus(account, text) {
+  const status = getSyncStatus();
+  const isRoutine = status.name === "syncing" || status.name === "synced";
+  let message = account && status.name !== "off" ? text : "";
+  if (status.isQuiet && isRoutine) {
+    // keep a problem until a sync worked again, so it is not repeated every minute
+    if (status.name === "syncing") {
+      return;
+    }
+    message = "";
+  }
+  if (accountLive.textContent !== message) {
+    accountLive.textContent = message;
+  }
+}
+
 function renderAccount() {
   accountSection.hidden = !isCloudReady();
   if (accountSection.hidden) {
@@ -49,6 +67,7 @@ function renderAccount() {
   if (accountStatus.textContent !== text) {
     accountStatus.textContent = text;
   }
+  announceStatus(account, text);
   accountSignInBtn.hidden = Boolean(account) && status !== "signedout";
   accountSyncBtn.hidden = !account || status === "signedout" || status === "other";
   accountSyncBtn.disabled = status === "syncing";

@@ -34,9 +34,18 @@ async function start(page, cloud, tasks, saved = {}) {
   return errors;
 }
 
-async function signIn(page) {
+// press sign in and wait until the app has been left and loaded again
+async function goThroughSignIn(page) {
+  await page.evaluate(() => { window.isOldPage = true; });
   await page.locator("#account-sign-in").click();
-  await expect(page.locator(".toast")).toContainText("Signed in");
+  await expect.poll(() => page.evaluate(() => Boolean(window.isOldPage)).catch(() => true)).toBe(false);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("#greeting-text")).not.toBeEmpty();
+}
+
+async function signIn(page) {
+  await goThroughSignIn(page);
+  await expect(page.locator(".toast", { hasText: "Signed in" })).toBeVisible();
   await goTo(page, "settings");
   await expect(status(page)).toContainText("Synced at");
 }
@@ -188,8 +197,8 @@ test("another person on this browser does not get the first one's tasks", async 
   await expect(page.locator("#account-sign-in")).toBeVisible();
 
   cloud.signInAs = "bob";
-  await page.locator("#account-sign-in").click();
-  await expect(page.locator(".toast")).toContainText("Signed in");
+  await goThroughSignIn(page);
+  await expect(page.locator(".toast", { hasText: "Signed in" })).toBeVisible();
   await goTo(page, "settings");
   await expect(status(page)).toContainText("another account");
   expect(await cloud.titles("bob")).toEqual(["Task of bob"]);
@@ -256,11 +265,44 @@ test("sync now answers right away, also while it has to wait", async ({ page, cl
   await expect(status(page)).toContainText("Synced at");
 });
 
+test("screen readers hear a sync they asked for and problems, not every automatic sync", async ({ page, cloud }) => {
+  await start(page, cloud, [task(1, "Essay")]);
+  await signIn(page);
+  const live = page.locator("#account-live");
+  await page.evaluate(() => {
+    window.heard = [];
+    const element = document.querySelector("#account-live");
+    new MutationObserver(() => { if (element.textContent) window.heard.push(element.textContent); }).observe(element, { childList: true });
+  });
+  const heard = () => page.evaluate(() => window.heard.splice(0));
+  // coming back online starts a sync by itself
+  const automatic = async () => {
+    const before = cloud.requests.length;
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    if (!cloud.isDown) await expect.poll(() => cloud.requests.length).toBeGreaterThan(before);
+  };
+
+  await automatic();
+  await expect(status(page)).toContainText("Synced at");
+  expect(await heard()).toEqual([]);
+
+  cloud.isDown = true;
+  await automatic();
+  await expect(live).toContainText("can not be reached");
+  await automatic();
+  await expect(status(page)).toContainText("can not be reached");
+  expect(await heard()).toHaveLength(1);
+
+  cloud.isDown = false;
+  await page.locator("#account-sync").click();
+  await expect(live).toContainText("Synced at");
+  expect((await heard())[0]).toBe("Syncing");
+});
+
 test("cancelling the sign in changes nothing", async ({ page, cloud }) => {
   cloud.isDenied = true;
   await start(page, cloud, [task(1, "Essay")]);
-  await page.locator("#account-sign-in").click();
-  await expect(page).toHaveURL(/\/$/);
+  await goThroughSignIn(page);
   await goTo(page, "settings");
   await expect(page.locator("#account-sign-in")).toBeVisible();
   expect(cloud.requests).toEqual(["GET /auth/v1/authorize"]);
