@@ -4,9 +4,11 @@ A calm task and focus workspace built with plain HTML, CSS and JavaScript. Insta
 
 [![Tests](https://github.com/hazell-lab/haz-focus/actions/workflows/tests.yml/badge.svg)](https://github.com/hazell-lab/haz-focus/actions/workflows/tests.yml)
 
-**[🔗 Live Demo](https://hazell-lab.github.io/haz-focus/)** · [Source code](https://github.com/hazell-lab/haz-focus) · [Portfolio](https://hazell-lab.github.io)
+**[🔗 Live Demo](https://hazell-lab.github.io/haz-focus/)** · **[Case study](https://hazell-lab.github.io/haz-focus/case-study.html)** · [Portfolio](https://hazell-lab.github.io)
 
-![HazFocus dashboard with the day as a line of hours, the agenda and the last 7 days](docs/screenshot.png)
+![A task is typed as one line, the day is planned by the hour, a focus session runs on a dial, and the theme turns dark](docs/demo.gif)
+
+Recorded in the app with its sample tasks, only the focus session is sped up. The [case study](https://hazell-lab.github.io/haz-focus/case-study.html) covers the problem, the decisions and what they cost, what broke, and measured results.
 
 ## Description
 
@@ -15,6 +17,18 @@ HazFocus helps you plan your day and then get the work done. The dashboard is a 
 Everything is saved in your browser with `localStorage`, you can download a backup at any time, and the app can be installed on a phone or computer and opened without a connection.
 
 This project was built to practice core frontend skills without any framework or library, then tested end to end with Playwright and axe.
+
+## Screenshots
+
+| Dashboard | Weekly review |
+| --- | --- |
+| ![Dashboard with the day as a line of hours above the agenda](docs/screens/desktop-light-dashboard.png) | ![Weekly review with planned and real time for finished tasks](docs/screens/desktop-dark-review.png) |
+
+| Today | Focus | Board |
+| --- | --- | --- |
+| ![Today on a phone with a planned day](docs/screens/phone-light-today.png) | ![The focus timer as a dial on a phone, dark theme](docs/screens/phone-dark-focus.png) | ![The board on a phone](docs/screens/phone-light-board.png) |
+
+They show the sample tasks. The other views and themes are in [`docs/screens`](docs/screens).
 
 ## Features
 
@@ -54,7 +68,7 @@ This project was built to practice core frontend skills without any framework or
 
 The design is built around time, and time always looks the same: marigold on a deep green clock face (`#f6b61e` on `#123d2f`). On the dashboard and Today it is a line of real hours, where each planned task takes the time it needs. On Focus it is a kitchen timer, where a 25 minute session fills 25 minutes of the dial.
 
-Everything around the clock face stays quiet: pale mineral backgrounds, flat surfaces without shadows, and lists set like a timetable with days and times on the left. There is one type family, Archivo, with its narrow width for the clock and headings. Red is kept only for overdue and high-priority status, and amber text marks time that ran over a plan. All colour tokens live at the top of `css/style.css`, and the main pages are checked for contrast in both themes by the automated tests. Screenshots of the dashboard, Today, board and focus view in both themes, at desktop and phone width, are in [`docs/screens`](docs/screens).
+Everything around the clock face stays quiet: pale mineral backgrounds, flat surfaces without shadows, and lists set like a timetable with days and times on the left. There is one type family, Archivo, with its narrow width for the clock and headings. Red is kept only for overdue and high-priority status, and amber text marks time that ran over a plan. All colour tokens live at the top of `css/style.css`, and the main pages are checked for contrast in both themes by the automated tests. 
 
 ## Technologies
 
@@ -86,6 +100,7 @@ Everything around the clock face stays quiet: pale mineral backgrounds, flat sur
 ```text
 haz-focus/
 ├── index.html
+├── case-study.html        # the story behind the app
 ├── manifest.webmanifest   # install settings and icons
 ├── sw.js                  # service worker for offline use
 ├── README.md
@@ -98,7 +113,8 @@ haz-focus/
 │   └── schema.sql         # table and access rules for the optional sync
 ├── tests/                 # playwright tests
 ├── css/
-│   └── style.css
+│   ├── style.css
+│   └── case-study.css
 ├── js/                    # one module per topic, main.js starts the app
 │   ├── main.js
 │   ├── state.js           # the data the modules share
@@ -114,10 +130,12 @@ haz-focus/
 │   ├── review.js          # the weekly review
 │   └── ...                # cards, dashboard, drag and drop, backup and more
 ├── assets/
+│   ├── case-study/        # demo video and images
 │   ├── icons/             # favicon and app icons
 │   └── og-image.png       # preview image for shared links
 └── docs/
     ├── sync.md            # setting up and understanding sync
+    ├── demo.gif
     ├── screenshot.png
     └── screens/
 ```
@@ -151,7 +169,7 @@ Locally the tests use your installed Google Chrome. On GitHub, the workflow in `
 
 ## Deploying
 
-The app is static, so there is no build step. It is hosted on **GitHub Pages**: after every push to `main`, the workflow in `.github/workflows/tests.yml` runs the tests and, only if they pass, publishes `index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/` and `assets/` to [hazell-lab.github.io/haz-focus](https://hazell-lab.github.io/haz-focus/).
+The app is static, so there is no build step. It is hosted on **GitHub Pages**: after every push to `main`, the workflow in `.github/workflows/tests.yml` runs the tests and, only if they pass, publishes `index.html`, `case-study.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/` and `assets/` to [hazell-lab.github.io/haz-focus](https://hazell-lab.github.io/haz-focus/).
 
 To set it up on a fork, open **Settings → Pages** in the repository and set **Source** to **GitHub Actions**.
 

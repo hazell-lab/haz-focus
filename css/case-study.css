@@ -1,0 +1,340 @@
+/* the case study page, colours and type come from the tokens in style.css */
+.study {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--space-6) var(--space-12);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+.study a {
+  color: var(--accent);
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+.study a:hover {
+  text-decoration-color: currentColor;
+}
+
+.study h1,
+.study h2,
+.study h3,
+.study-brand {
+  font-stretch: var(--narrow);
+  font-weight: 650;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* top bar */
+.study-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-6);
+  padding: var(--space-4) 0;
+}
+
+.study-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.study-bar a:hover {
+  text-decoration: underline;
+}
+
+.study-bar nav {
+  display: flex;
+  gap: var(--space-5);
+  font-size: var(--text-base);
+}
+
+.study-brand {
+  font-size: var(--text-lg);
+}
+
+/* the opening */
+.study-open {
+  padding: var(--space-10) 0 var(--space-8);
+}
+
+.study h1 {
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 1.4rem + 4.8vw, 5rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.study-lede {
+  max-width: 60ch;
+  margin-top: var(--space-6);
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+}
+
+.study-byline {
+  margin-top: var(--space-4);
+  color: var(--ink-3);
+  font-size: var(--text-base);
+}
+
+/* the demo sits on the clock face */
+.study-demo {
+  margin: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--face);
+  color: var(--face-ink);
+}
+
+.study-demo video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1280 / 800;
+  border-radius: var(--radius);
+  background: var(--face-2);
+}
+
+.study-demo :focus-visible {
+  outline-color: var(--mark);
+}
+
+.study-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-5);
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+.study-steps time {
+  display: block;
+  color: var(--mark);
+  font-size: var(--text-lg);
+  font-stretch: var(--narrow);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-demo figcaption {
+  margin-top: var(--space-5);
+  color: var(--face-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* sections are set like the app's timetables: the name on the left, the content on the right */
+.study-part {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--space-6) var(--space-10);
+  margin-top: 72px;
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--ink);
+}
+
+.study h2 {
+  font-size: 1.75rem;
+}
+
+.study-body > p,
+.study-body li {
+  max-width: 66ch;
+}
+
+.study-body > * + * {
+  margin-top: var(--space-4);
+}
+
+.study h3 {
+  font-size: 1.375rem;
+}
+
+.study-row {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line-strong);
+}
+
+.study-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.study-row + .study-row {
+  margin-top: var(--space-6);
+}
+
+.study-row p {
+  max-width: 66ch;
+  margin-top: var(--space-2);
+}
+
+.study-cost {
+  color: var(--ink-3);
+  font-size: var(--text-base);
+}
+
+.study-body ul {
+  margin-bottom: 0;
+  padding-left: 1.1em;
+}
+
+.study-body > ul:first-child {
+  margin-top: 0;
+}
+
+.study-body li + li {
+  margin-top: var(--space-2);
+}
+
+/* before and after */
+.study-pair {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.study-pair figure {
+  margin: 0;
+}
+
+.study-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.study-pair figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+}
+
+/* one mark for every frame the browser drew */
+.study-frames {
+  margin: var(--space-5) 0 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--face);
+  color: var(--face-ink);
+}
+
+.study-frames p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  max-width: none;
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.study-frames svg {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: var(--space-2) 0 var(--space-5);
+  border-bottom: 1px solid var(--face-line);
+}
+
+.study-frames path {
+  stroke: var(--mark);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.study-frames figcaption {
+  color: var(--face-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* results */
+.study-facts {
+  display: grid;
+  gap: 0;
+}
+
+.study-facts > div {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.study-facts > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.study-facts dt {
+  font-weight: 600;
+}
+
+.study-facts dd {
+  max-width: 60ch;
+}
+
+.study-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.study-end .btn {
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.study-end .btn-primary {
+  color: var(--accent-ink);
+}
+
+@media (max-width: 860px) {
+  .study {
+    padding-inline: var(--space-4);
+  }
+
+  .study-open {
+    padding-top: var(--space-6);
+  }
+
+  .study-demo {
+    padding: var(--space-4);
+  }
+
+  .study-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .study-part {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-12);
+  }
+}
+
+@media (max-width: 600px) {
+  .study {
+    font-size: 1rem;
+  }
+
+  .study-frames path {
+    stroke-width: 1px;
+  }
+
+  .study-pair,
+  .study-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
