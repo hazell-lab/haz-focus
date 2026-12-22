@@ -10,7 +10,10 @@ import {
   descriptionInput,
   dueError,
   dueInput,
+  estimateInput,
+  estimateTip,
   modalTitle,
+  planTodayInput,
   priorityInput,
   statusInput,
   submitBtn,
@@ -19,7 +22,9 @@ import {
   titleError,
   titleInput
 } from "./dom.js";
+import { estimateOptions, getEstimateTip } from "./estimates.js";
 import { app } from "./state.js";
+import { isPlannedToday } from "./tasks.js";
 
 let editingId = null;
 
@@ -66,12 +71,17 @@ export function openTaskModal(taskId) {
     priorityInput.value = task.priority;
     dueInput.value = task.dueDate;
     statusInput.value = task.status;
+    fillEstimate(task.estimate);
+    planTodayInput.checked = isPlannedToday(task);
   } else {
     // add mode
     editingId = null;
     modalTitle.textContent = "New task";
     submitBtn.textContent = "Add task";
     statusInput.value = "todo";
+    fillEstimate(0);
+    // a task made on the today page should stay on it
+    planTodayInput.checked = app.view === "today";
   }
 
   // new tasks cannot pick a past date in the calendar
@@ -81,8 +91,23 @@ export function openTaskModal(taskId) {
     dueInput.removeAttribute("min");
   }
 
+  showEstimateTip();
   taskModal.showModal();
   titleInput.focus();
+}
+
+function fillEstimate(current) {
+  estimateInput.innerHTML = estimateOptions(current)
+    .map(function (choice) { return `<option value="${choice.value}">${choice.text}</option>`; })
+    .join("");
+  estimateInput.value = current;
+}
+
+// how earlier tasks in this category went
+export function showEstimateTip() {
+  const tip = getEstimateTip(categoryInput.value);
+  estimateTip.textContent = tip;
+  estimateTip.hidden = tip === "";
 }
 
 // close the task modal
@@ -138,7 +163,9 @@ export function handleFormSubmit(event) {
     category: categoryInput.value,
     priority: priorityInput.value,
     dueDate: dueInput.value,
-    status: statusInput.value
+    status: statusInput.value,
+    estimate: Number(estimateInput.value),
+    planToday: planTodayInput.checked
   };
 
   if (editingId !== null) {

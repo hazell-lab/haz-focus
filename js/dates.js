@@ -77,13 +77,25 @@ export function dayHeading(dateString) {
   if (days === 1) {
     return "Tomorrow";
   }
+  return weekdayName(dateString);
+}
+
+export function weekdayName(dateString) {
   return parseDate(dateString).toLocaleDateString("en-GB", { weekday: "long" });
 }
 
+// the seven days of a week from monday, 0 is this week and -1 the one before
+export function getWeekDays(offset) {
+  const sinceMonday = (new Date().getDay() + 6) % 7;
+  return [0, 1, 2, 3, 4, 5, 6].map(function (day) {
+    return addDays(day - sinceMonday + offset * 7);
+  });
+}
+
 // date shown next to a day heading, without repeating the weekday
-export function headingDate(dateString) {
+export function headingDate(dateString, isPlain) {
   const days = daysFromToday(dateString);
-  if (days === 0 || days === 1) {
+  if (!isPlain && (days === 0 || days === 1)) {
     return shortDayDate(dateString);
   }
   return parseDate(dateString).toLocaleDateString("en-GB", { day: "numeric", month: "short" });

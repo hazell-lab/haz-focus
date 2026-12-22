@@ -1,6 +1,6 @@
 // draws the whole page for the current view
 import { renderTasks } from "./cards.js";
-import { pageTitles } from "./config.js";
+import { pagesWithoutTasks, pageTitles } from "./config.js";
 import { renderAgenda, renderAreas, renderAreaSummary, renderWeek, updateStatistics } from "./dashboard.js";
 import {
   categoryButtons,
@@ -9,17 +9,21 @@ import {
   filterBadge,
   filterSelects,
   focusView,
+  hero,
   navCountAll,
   navCountCompleted,
   navCountToday,
   navCountUpcoming,
   navItems,
   pageTitle,
+  quickAddForm,
   settingsView,
   toolbar,
   toolbarTitle
 } from "./dom.js";
-import { filters, getVisibleTasks } from "./filters.js";
+import { filters, getVisibleTasks, isNarrowed } from "./filters.js";
+import { renderPlan } from "./plan.js";
+import { renderReview } from "./review.js";
 import { app } from "./state.js";
 import { isUpcoming, needsToday } from "./tasks.js";
 import { dropClosedFocusTask, getTimerTitlePrefix, renderFocusTasks, setImmersive } from "./timer.js";
@@ -27,10 +31,13 @@ import { capitalize, plural } from "./utils.js";
 
 // show or hide sections for the current view
 function updateViewLayout() {
+  hero.hidden = app.view !== "dashboard";
   dashboardSection.hidden = app.view !== "dashboard";
+  quickAddForm.hidden = pagesWithoutTasks.includes(app.view) || app.view === "completed";
   settingsView.hidden = app.view !== "settings";
   focusView.hidden = app.view !== "focus";
-  toolbar.hidden = app.view === "settings" || app.view === "focus";
+  toolbar.hidden = pagesWithoutTasks.includes(app.view)
+    || (app.view === "today" && !isNarrowed() && getVisibleTasks().length === 0);
 
   // distraction-free mode only makes sense on the focus page
   if (app.view !== "focus") {
@@ -107,6 +114,8 @@ export function renderApp() {
   if (app.view === "focus") {
     renderFocusTasks();
   }
+  renderPlan();
+  renderReview();
   renderTasks();
 }
 
@@ -124,5 +133,6 @@ function updateFilterState() {
   filterBadge.hidden = active === 0;
 
   const useBoard = app.view === "dashboard" || app.view === "all";
-  toolbarTitle.textContent = useBoard ? "Board" : plural(getVisibleTasks().length, "task");
+  const hasPlan = app.view === "today" && !isNarrowed();
+  toolbarTitle.textContent = useBoard ? "Board" : plural(getVisibleTasks().length, "task") + (hasPlan ? " due, not in your plan" : "");
 }

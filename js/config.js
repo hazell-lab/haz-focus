@@ -10,6 +10,7 @@ export const FOCUS_SETTINGS_KEY = "HazFocus-focus-settings";
 export const FOCUS_LOG_KEY = "HazFocus-focus-log";
 export const FOCUS_HISTORY_KEY = "HazFocus-focus-history";
 export const FOCUS_SESSIONS_KEY = "HazFocus-focus-sessions";
+export const DAY_MINUTES_KEY = "HazFocus-day-minutes";
 export const DEFAULT_NAME = "";
 
 // labels and settings
@@ -33,5 +34,8 @@ export const pageTitles = {
   upcoming: "Upcoming",
   completed: "Completed",
   focus: "Focus",
+  review: "Weekly review",
   settings: "Settings"
 };
+// pages that do not show a list of tasks
+export const pagesWithoutTasks = ["focus", "review", "settings"];

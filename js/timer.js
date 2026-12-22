@@ -479,11 +479,25 @@ export function renderFocusTasks() {
 // show how much focus time the chosen task has so far
 function showFocusTaskTime() {
   const minutes = getFocusByTask()[focusState.taskId] || 0;
+  const task = app.tasks.find(function (item) { return item.id === focusState.taskId; });
+  const planned = task && task.estimate > 0 ? `, planned ${formatMinutes(task.estimate)}` : "";
   focusTaskDone.hidden = !focusState.taskId;
   focusTaskTime.hidden = !focusState.taskId;
   focusTaskTime.textContent = minutes > 0
-    ? `${formatMinutes(minutes)} focused on this task so far`
-    : "No finished focus time on this task yet";
+    ? `${formatMinutes(minutes)} focused on this task so far${planned}`
+    : `No finished focus time on this task yet${planned}`;
+}
+
+// start focusing on a task from the plan
+export function focusOnTask(taskId) {
+  setFocusTask(taskId);
+  if (focusState.mode !== "focus" && focusState.status === "idle") {
+    setTimerMode("focus");
+  }
+  // a running break is left alone
+  if (focusState.mode === "focus" && focusState.status !== "running") {
+    toggleTimer();
+  }
 }
 
 // stop working on a task that was finished or deleted

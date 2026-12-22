@@ -9,7 +9,8 @@ import {
   handleFormSubmit,
   handleModalMouseDown,
   openConfirm,
-  openTaskModal
+  openTaskModal,
+  showEstimateTip
 } from "./dialogs.js";
 import {
   addTaskBtn,
@@ -18,6 +19,7 @@ import {
   boardView,
   cancelBtn,
   categoryButtons,
+  categoryInput,
   clearFiltersBtn,
   closeModalBtn,
   confirmCancelBtn,
@@ -41,6 +43,8 @@ import {
   nameForm,
   navItems,
   overlay,
+  quickAddForm,
+  quickAddInput,
   resetSamplesBtn,
   searchInput,
   sortSelect,
@@ -74,11 +78,14 @@ import {
   selectCategory,
   setView
 } from "./navigation.js";
+import { setupPlan } from "./plan.js";
 import { handleNameSubmit, showGreeting, showUserName } from "./profile.js";
+import { setupQuickAdd } from "./quickadd.js";
 import { renderApp } from "./render.js";
+import { setupReview } from "./review.js";
 import { loadSessions } from "./sessions.js";
 import { app } from "./state.js";
-import { getSampleTasks, loadTasks, saveTasks } from "./tasks.js";
+import { getSampleTasks, loadTasks, normalizeTask, saveTasks } from "./tasks.js";
 import { loadTheme, toggleTheme } from "./theme.js";
 import { loadFocus, resetTimer, setImmersive, setupFocusListeners, toggleTimer } from "./timer.js";
 import { showToast } from "./toast.js";
@@ -182,6 +189,7 @@ function setupEventListeners() {
   cancelBtn.addEventListener("click", closeTaskModal);
   titleInput.addEventListener("input", clearFormErrors);
   dueInput.addEventListener("change", clearFormErrors);
+  categoryInput.addEventListener("change", showEstimateTip);
   taskModal.addEventListener("mousedown", handleModalMouseDown);
   taskModal.addEventListener("click", closeOnBackdropClick);
 
@@ -196,7 +204,7 @@ function setupEventListeners() {
   // settings
   resetSamplesBtn.addEventListener("click", function () {
     openConfirm("Load sample tasks", "This will replace all your tasks with the sample tasks.", "Load samples", function () {
-      app.tasks = getSampleTasks();
+      app.tasks = getSampleTasks().map(normalizeTask);
       saveTasks();
       renderApp();
       showToast("Sample tasks loaded");
@@ -227,7 +235,7 @@ function setupEventListeners() {
 }
 
 // views for the number keys
-const shortcutViews = ["dashboard", "all", "today", "upcoming", "completed", "focus"];
+const shortcutViews = ["dashboard", "all", "today", "upcoming", "completed", "focus", "review"];
 
 // handle keyboard shortcuts
 function handleShortcuts(event) {
@@ -257,10 +265,13 @@ function handleShortcuts(event) {
   if (event.key === "n" || event.key === "N") {
     event.preventDefault();
     openTaskModal();
+  } else if ((event.key === "q" || event.key === "Q") && !quickAddForm.hidden) {
+    event.preventDefault();
+    quickAddInput.focus();
   } else if (event.key === "/") {
     event.preventDefault();
     searchInput.focus();
-  } else if (/^[1-6]$/.test(event.key)) {
+  } else if (/^[1-7]$/.test(event.key)) {
     setView(shortcutViews[Number(event.key) - 1]);
   } else if (app.view === "focus") {
     // timer keys, buttons keep their own space and enter behaviour
@@ -289,14 +300,17 @@ function registerServiceWorker() {
 
 function init() {
   loadTheme();
-  loadTasks();
   loadSessions();
+  loadTasks();
   loadFilters();
   syncFilterControls();
   showGreeting();
   showUserName();
   setupEventListeners();
   setupFocusListeners();
+  setupQuickAdd();
+  setupPlan();
+  setupReview();
   loadFocus();
   // the focus timer shortcut from the installed app
   openFromHash();

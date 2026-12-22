@@ -2,14 +2,15 @@
 import { toastMessages } from "./config.js";
 import { getTodayString } from "./dates.js";
 import { openConfirm, openTaskModal } from "./dialogs.js";
+import { planTask } from "./plan.js";
 import { renderApp } from "./render.js";
 import { app } from "./state.js";
-import { createTaskId, markChanged, saveTasks, setTaskStatus } from "./tasks.js";
+import { createTaskId, isPlannedToday, markChanged, saveTasks, setPlanned, setTaskStatus } from "./tasks.js";
 import { showToast } from "./toast.js";
 import { prefersReducedMotion } from "./utils.js";
 
 // add new task
-export function addTask(data) {
+export function addTask(data, message) {
   const newTask = {
     id: createTaskId(),
     title: data.title,
@@ -20,14 +21,20 @@ export function addTask(data) {
     status: data.status,
     createdAt: getTodayString(),
     completedAt: data.status === "completed" ? getTodayString() : "",
-    updatedAt: ""
+    updatedAt: "",
+    estimate: data.estimate || 0,
+    plannedFor: "",
+    planOrder: 0
   };
+  if (data.planToday) {
+    setPlanned(newTask, true);
+  }
   markChanged(newTask);
 
   app.tasks.push(newTask);
   saveTasks();
   renderApp();
-  showToast("Task added");
+  showToast(message || "Task added");
 }
 
 // update task
@@ -45,6 +52,10 @@ export function editTask(id, data) {
   task.category = data.category;
   task.priority = data.priority;
   task.dueDate = data.dueDate;
+  task.estimate = data.estimate;
+  if (data.planToday !== isPlannedToday(task)) {
+    setPlanned(task, data.planToday);
+  }
   setTaskStatus(task, data.status);
   markChanged(task);
 
@@ -133,6 +144,8 @@ export function handleCardClick(event) {
     restoreTask(id);
   } else if (action === "edit") {
     openTaskModal(id);
+  } else if (action === "plan") {
+    planTask(id);
   } else if (action === "delete") {
     confirmDeleteTask(id);
   }

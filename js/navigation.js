@@ -1,4 +1,5 @@
 // changing views, the phone menu, search and filters
+import { pagesWithoutTasks } from "./config.js";
 import {
   content,
   filterCategory,
@@ -19,8 +20,8 @@ import { app } from "./state.js";
 export function handleSearch() {
   filters.search = searchInput.value;
 
-  // leave settings and focus so results are visible
-  if (app.view === "settings" || app.view === "focus") {
+  // leave pages without a task list so results are visible
+  if (pagesWithoutTasks.includes(app.view)) {
     app.view = "all";
   }
 

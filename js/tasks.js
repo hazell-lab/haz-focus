@@ -1,6 +1,7 @@
 // the task list: samples, saving, loading and rules
 import { categories, priorityOrder, statuses, TASKS_KEY } from "./config.js";
 import { addDays, getTodayString } from "./dates.js";
+import { saveSessions } from "./sessions.js";
 import { app } from "./state.js";
 import { readStorage, writeStorage } from "./storage.js";
 
@@ -14,9 +15,21 @@ export function isDueToday(task) {
   return task.dueDate === getTodayString();
 }
 
-// check if an open task needs attention today, because it is due or overdue
+// check if an open task needs attention today, because it is due, overdue or planned
 export function needsToday(task) {
-  return task.status !== "completed" && (isDueToday(task) || isOverdue(task));
+  return task.status !== "completed" && (isDueToday(task) || isOverdue(task) || isPlannedToday(task));
+}
+
+export function isPlannedToday(task) {
+  return task.plannedFor === getTodayString();
+}
+
+// put a task at the end of today's plan, or take it out
+export function setPlanned(task, isPlanned) {
+  task.plannedFor = isPlanned ? getTodayString() : "";
+  task.planOrder = isPlanned
+    ? Math.max(0, ...app.tasks.filter(isPlannedToday).map(function (item) { return item.planOrder || 0; })) + 1
+    : 0;
 }
 
 // check if a task is due in the future
@@ -38,7 +51,8 @@ export function getSampleTasks() {
       priority: "high",
       dueDate: addDays(2),
       status: "inprogress",
-      createdAt: today
+      createdAt: today,
+      estimate: 75
     },
     {
       id: now + 2,
@@ -48,7 +62,8 @@ export function getSampleTasks() {
       priority: "medium",
       dueDate: addDays(5),
       status: "todo",
-      createdAt: today
+      createdAt: today,
+      estimate: 50
     },
     {
       id: now + 3,
@@ -69,7 +84,8 @@ export function getSampleTasks() {
       priority: "high",
       dueDate: today,
       status: "todo",
-      createdAt: today
+      createdAt: today,
+      estimate: 50
     },
     {
       id: now + 5,
@@ -79,19 +95,20 @@ export function getSampleTasks() {
       priority: "high",
       dueDate: addDays(-1),
       status: "todo",
-      createdAt: today
+      createdAt: today,
+      estimate: 75
     },
     // finished earlier this week, so the last 7 days chart is not empty on a first visit
-    sampleDone(now + 6, "Submit networking lab report", "study", "medium", -1),
-    sampleDone(now + 7, "Fix navbar on mobile", "coding", "medium", -3),
-    sampleDone(now + 8, "Morning run", "fitness", "low", -3),
-    sampleDone(now + 9, "Email internship coordinator", "work", "high", -5),
-    sampleDone(now + 10, "Read operating systems chapter 4", "study", "low", -6)
+    sampleDone(now + 6, "Submit networking lab report", "study", "medium", -1, 50),
+    sampleDone(now + 7, "Fix navbar on mobile", "coding", "medium", -3, 25),
+    sampleDone(now + 8, "Morning run", "fitness", "low", -3, 0),
+    sampleDone(now + 9, "Email internship coordinator", "work", "high", -5, 25),
+    sampleDone(now + 10, "Read operating systems chapter 4", "study", "low", -6, 75)
   ];
 }
 
 // a sample task that was completed a few days ago
-function sampleDone(id, title, category, priority, daysAgo) {
+function sampleDone(id, title, category, priority, daysAgo, estimate) {
   return {
     id: id,
     title: title,
@@ -101,8 +118,31 @@ function sampleDone(id, title, category, priority, daysAgo) {
     dueDate: addDays(daysAgo),
     status: "completed",
     createdAt: addDays(daysAgo - 2),
-    completedAt: addDays(daysAgo)
+    completedAt: addDays(daysAgo),
+    estimate: estimate
   };
+}
+
+// focus time for the sample tasks, so the weekly review has something to show on a first visit
+function getSampleSessions() {
+  const minutes = {
+    "Finish JavaScript practice": 25,
+    "Submit networking lab report": 75,
+    "Fix navbar on mobile": 50,
+    "Email internship coordinator": 25,
+    "Read operating systems chapter 4": 75
+  };
+  return app.tasks
+    .filter(function (task) { return minutes[task.title]; })
+    .map(function (task) {
+      return {
+        taskId: task.id,
+        category: task.category,
+        date: task.completedAt || addDays(-1),
+        minutes: minutes[task.title],
+        sample: true
+      };
+    });
 }
 
 // a new id that no other task uses, even when two are added in the same millisecond
@@ -130,8 +170,10 @@ export function loadTasks() {
 
   // first visit, use sample tasks
   if (saved === null) {
-    app.tasks = getSampleTasks();
+    app.tasks = getSampleTasks().map(normalizeTask);
     saveTasks();
+    app.sessions = app.sessions.concat(getSampleSessions());
+    saveSessions();
     return;
   }
 
@@ -166,6 +208,11 @@ export function normalizeTask(task, index) {
     createdAt: task.createdAt || getTodayString(),
     // only kept when known, older tasks have no completion date
     completedAt: task.status === "completed" && typeof task.completedAt === "string" ? task.completedAt : "",
+    // minutes it should take, 0 without an estimate
+    estimate: Math.min(Math.max(Math.round(Number(task.estimate)) || 0, 0), 24 * 60),
+    // the day it is planned for and its place in that day
+    plannedFor: /^\d{4}-\d{2}-\d{2}$/.test(task.plannedFor) ? task.plannedFor : "",
+    planOrder: Number(task.planOrder) || 0,
     // when it was last changed, blank for tasks saved before this was recorded
     updatedAt: typeof task.updatedAt === "string" && !Number.isNaN(Date.parse(task.updatedAt)) ? task.updatedAt : ""
   };

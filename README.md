@@ -18,7 +18,11 @@ This project was built to practice core frontend skills without any framework or
 
 ## Features
 
-- **Task creation** with title, description, category, priority, due date and status
+- **Plan my day**: say how much time you have, let the app fill the day with what is due first or pick tasks yourself, and see when each task starts and whether it all fits, with the timer's breaks included. Unfinished tasks from an earlier plan can be carried over
+- **Time estimates**: give a task a time, and see it next to the focus time it really took. Once three tasks in a category are finished, the form tells you how your estimates usually turn out
+- **Quick add**: type one line like `Lab report fri #study !high ~2` and see how it was understood while you type
+- **Weekly review**: planned and real time for every finished task, focus by day, where the time went and what is still open
+- **Task creation** with title, description, category, priority, due date, status and time needed
 - **Editing** tasks in the same modal, with the data already filled in
 - **Deleting** tasks with a custom confirmation modal
 - **Completion** with one click, plus a restore option
@@ -34,19 +38,19 @@ This project was built to practice core frontend skills without any framework or
 - **Workspace dashboard** with an agenda (overdue, today and the next dated tasks grouped by day), area progress per category and a last 7 days chart of completed tasks and focus minutes, all from your own data
 - **Schedule view**: when sorted by due date, task lists are grouped under day headings
 - **Focus timer** (Pomodoro): 25 minute focus sessions, short breaks and a long break after every fourth session, with adjustable lengths, a soft chime, an optional notification when a session ends in the background, a "working on" task whose finished focus time is saved and shown on its card (split fairly if you switch task in the middle), today's focus time and a distraction-free mode
-- **Keyboard shortcuts**: `N` new task, `/` search, `1`–`6` switch views, `Space` start or pause the timer, `R` reset it, `F` hide distractions, `Esc` close or clear
-- **Views** for Dashboard, All tasks, Today (open tasks that are due or overdue), Upcoming and Completed
+- **Keyboard shortcuts**: `N` new task, `Q` quick add, `/` search, `1`–`7` switch views, `Space` start or pause the timer, `R` reset it, `F` hide distractions, `Esc` close or clear
+- **Views** for Dashboard, All tasks, Today (your plan, plus open tasks that are due or overdue), Upcoming, Completed and Weekly review
 - **localStorage** for tasks, filters, theme, name and the focus timer (a running timer survives a page reload)
-- **Backup and restore**: download your tasks, name, theme, focus time and timer settings as a JSON file from **Settings**, and restore it in any browser. Files are checked and cleaned before anything is replaced, and you confirm first
+- **Backup and restore**: download your tasks, plan, name, theme, focus time and timer settings as a JSON file from **Settings**, and restore it in any browser. Files are checked and cleaned before anything is replaced, and you confirm first
 - **Installable app (PWA)**: add it to your home screen or desktop; it opens offline after the first visit, and a shortcut opens straight to the focus timer
-- **Sample tasks** on the first visit, including a few finished earlier in the week so the dashboard chart has something to show
+- **Sample tasks** on the first visit, including a few finished earlier in the week with sample focus time, so the chart and the weekly review have something to show. That focus time goes away with the sample tasks
 - Light and dark themes (cool slate with a teal accent), toast notifications, empty states
 - Responsive design with a bottom tab bar, swipeable board lanes and bottom-sheet dialogs on phones
 - Respects reduced-motion preferences
 
 ## Design
 
-HazFocus uses one sans family (Inter) with weight and size for hierarchy, cool slate neutrals and a single calm teal accent (`#0f766e` in light, `#2dd4bf` in dark). Red is kept only for overdue and high-priority status. Cards and inputs use soft 10 to 16px corners, the board lanes are tinted surfaces and status chips are pills. All colour tokens live at the top of `css/style.css` and every text pair meets WCAG AA in both themes. Screenshots of the dashboard, board and focus view in both themes, at desktop and phone width, are in [`docs/slate-teal`](docs/slate-teal).
+HazFocus uses one sans family (Inter) with weight and size for hierarchy, cool slate neutrals and a single calm teal accent (`#0f766e` in light, `#2dd4bf` in dark). Red is kept only for overdue and high-priority status, and amber marks time that ran over a plan. Cards and inputs use soft 10 to 16px corners, the board lanes are tinted surfaces and status chips are pills. All colour tokens live at the top of `css/style.css` and every text pair meets WCAG AA in both themes. Screenshots of the dashboard, board and focus view in both themes, at desktop and phone width, are in [`docs/slate-teal`](docs/slate-teal).
 
 ## Technologies
 
@@ -94,6 +98,10 @@ haz-focus/
 │   ├── tasks.js           # task rules, saving and loading
 │   ├── sessions.js        # finished focus time per task
 │   ├── timer.js           # the focus timer
+│   ├── plan.js            # plan my day
+│   ├── quickadd.js        # turns one line into a task
+│   ├── estimates.js       # planned time against real time
+│   ├── review.js          # the weekly review
 │   └── ...                # cards, dashboard, drag and drop, backup and more
 ├── assets/
 │   ├── icons/             # favicon and app icons
@@ -121,7 +129,7 @@ Without Node.js, open the `haz-focus` folder in **VS Code**, install the **Live 
 
 ## Testing
 
-The tests use [Playwright](https://playwright.dev) and run every feature on a desktop and a phone screen: tasks, the board, the dashboard, the focus timer (with a fake clock, so no waiting), backup and restore, offline use and an [axe](https://github.com/dequelabs/axe-core) accessibility check of each main view in both themes.
+The tests use [Playwright](https://playwright.dev) and run every feature on a desktop and a phone screen: tasks, the board, the dashboard, quick add, the day plan, the weekly review, the focus timer (with a fake clock, so no waiting), backup and restore, offline use and an [axe](https://github.com/dequelabs/axe-core) accessibility check of each main view in both themes.
 
 ```bash
 npm install
@@ -137,6 +145,18 @@ The app is static, so there is no build step. It is hosted on **GitHub Pages**: 
 To set it up on a fork, open **Settings → Pages** in the repository and set **Source** to **GitHub Actions**.
 
 All paths in the app are relative, so it works from a subfolder like `/haz-focus/`. To test a copy served from a folder, run the tests with `BASE_URL`, for example `BASE_URL=http://127.0.0.1:4174/haz-focus/ npm test`.
+
+## Quick add
+
+| Type | Meaning |
+| --- | --- |
+| `#study` | Category, short forms like `#stu` work |
+| `!high`, `!medium`, `!low` | Priority, also `!h`, `!m`, `!l` |
+| `~2` | Two focus sessions |
+| `~45m`, `~2h`, `~1h30m` | Time needed |
+| `today`, `tomorrow`, `fri`, `25 dec`, `25/12` | Due date, at the end of the title |
+
+A date is only read at the end, so a task called "Monday meeting notes" keeps its name.
 
 ## Notes
 

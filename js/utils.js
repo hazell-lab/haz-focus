@@ -25,14 +25,14 @@ export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// minutes as text, like 45 min or 1 h 20 min
+// minutes as text, like 45 min or 1 h 20 min, with spaces that never break onto a new line
 export function formatMinutes(minutes) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours === 0) {
-    return rest + " min";
+    return rest + "\u00a0min";
   }
-  return hours + " h" + (rest > 0 ? " " + rest + " min" : "");
+  return hours + "\u00a0h" + (rest > 0 ? "\u00a0" + rest + "\u00a0min" : "");
 }
 
 // pick singular or plural words

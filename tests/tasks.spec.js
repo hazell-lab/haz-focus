@@ -83,9 +83,22 @@ test("broken saved data does not break the app", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the page never scrolls sideways", async ({ page }) => {
+test("the page never scrolls sideways", async ({ page, isMobile }) => {
   await openApp(page);
-  for (const view of ["dashboard", "all", "today", "upcoming", "completed", "focus", "settings"]) {
+  for (const width of isMobile ? [320, 412] : [1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const view of ["dashboard", "all", "today", "upcoming", "completed", "focus", "review", "settings"]) {
+      await goTo(page, view);
+      if (view === "today") await page.click("#plan-fill");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${view} overflows at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("empty pages fit the screen as well", async ({ page }) => {
+  await openApp(page, { "HazFocus-tasks": [] });
+  for (const view of ["dashboard", "all", "today", "review"]) {
     await goTo(page, view);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${view} overflows`).toBeLessThanOrEqual(0);
@@ -139,11 +152,14 @@ test("controls are at least 44px to tap on a phone", async ({ page, isMobile }) 
   const controls = {
     all: ["#menu-btn", "#theme-btn", "#search-input", "#filter-toggle", ".check", ".move-select", ".action-edit", ".action-delete"],
     focus: [".mode-btn", "#timer-reset", "#focus-task-select", "#immersive-btn"],
+    today: ["#quick-input", "#quick-add .btn", "#plan-time", "#plan-add-select", "#plan-add-btn", ".action-plan", "#plan-fill", '[data-plan="focus"]', '[data-plan="down"]', '[data-plan="remove"]'],
+    review: ["#review-prev"],
     settings: ["#theme-switch", "#name-input", "#name-form .btn", "#focus-minutes", "#export-btn"]
   };
   for (const [view, selectors] of Object.entries(controls)) {
     await goTo(page, view);
     for (const selector of selectors) {
+      if (selector === '[data-plan="focus"]') await page.click("#plan-fill");
       // what a finger hits 21px from the middle, because some targets are larger than they look
       const missed = await page.locator(selector).locator("visible=true").first().evaluate((node) => {
         node.scrollIntoView({ block: "center", behavior: "instant" });
@@ -157,7 +173,7 @@ test("controls are at least 44px to tap on a phone", async ({ page, isMobile }) 
   }
 
   await page.click("#mobile-add-btn");
-  for (const selector of ["#task-title", "#task-category", "#task-priority", "#task-due", "#task-status", "#close-modal-btn", "#submit-btn"]) {
+  for (const selector of ["#task-title", "#task-category", "#task-priority", "#task-due", "#task-status", "#task-estimate", "#close-modal-btn", "#submit-btn"]) {
     expect.soft((await page.locator(selector).boundingBox()).height, selector).toBeGreaterThanOrEqual(44);
   }
 });
@@ -171,7 +187,7 @@ test("the status menu and card buttons never overlap", async ({ page, isMobile }
       await goTo(page, view);
       const overlaps = await page.locator(".task-card:visible").evaluateAll((cards) => cards.filter((card) => {
         const menu = card.querySelector(".move-select").getBoundingClientRect();
-        const edit = card.querySelector(".action-edit").getBoundingClientRect();
+        const edit = card.querySelector(".card-actions .action-btn").getBoundingClientRect();
         return menu.right > edit.left && menu.bottom > edit.top && menu.top < edit.bottom;
       }).length);
       expect(overlaps, `${view} at ${width}px`).toBe(0);

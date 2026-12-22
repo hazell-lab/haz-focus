@@ -1,5 +1,5 @@
 // task cards, the board and the lists
-import { statuses, statusLabels } from "./config.js";
+import { pagesWithoutTasks, statuses, statusLabels } from "./config.js";
 import {
   dayHeading,
   daysFromToday,
@@ -10,10 +10,10 @@ import {
   shortDayDate
 } from "./dates.js";
 import { boardView, emptyAddBtn, emptyState, emptyText, taskGrid, taskListView } from "./dom.js";
-import { filters, getVisibleTasks, hasActiveFilters } from "./filters.js";
+import { filters, getVisibleTasks, hasActiveFilters, isNarrowed } from "./filters.js";
 import { getFocusByTask } from "./sessions.js";
 import { app } from "./state.js";
-import { isDueToday, isOverdue } from "./tasks.js";
+import { isDueToday, isOverdue, isPlannedToday } from "./tasks.js";
 import { capitalize, escapeHtml, formatMinutes, icon } from "./utils.js";
 
 // describe when a task is due, like today, tomorrow or 3 days overdue
@@ -59,8 +59,18 @@ function createTaskCard(task, canDrag, focusByTask) {
     : "";
 
   const focusMinutes = focusByTask[task.id] || 0;
-  const focusMeta = focusMinutes > 0
-    ? `<span class="meta" title="Finished focus time on this task">${icon("i-focus")}${formatMinutes(focusMinutes)}<span class="visually-hidden"> focused</span></span>`
+  let focusMeta = "";
+  if (focusMinutes > 0 && task.estimate > 0) {
+    focusMeta = `<span class="meta ${focusMinutes > task.estimate ? "is-over" : ""}" title="Focused so far, of the time planned">${icon("i-focus")}${formatMinutes(focusMinutes)}<span class="visually-hidden"> focused</span> of ${formatMinutes(task.estimate)}</span>`;
+  } else if (focusMinutes > 0) {
+    focusMeta = `<span class="meta" title="Finished focus time on this task">${icon("i-focus")}${formatMinutes(focusMinutes)}<span class="visually-hidden"> focused</span></span>`;
+  } else if (task.estimate > 0) {
+    focusMeta = `<span class="meta" title="Time planned for this task">${icon("i-focus")}${formatMinutes(task.estimate)}<span class="visually-hidden"> planned</span></span>`;
+  }
+
+  // on the today page a due task can go straight into the plan
+  const planButton = app.view === "today" && !isDone && !isPlannedToday(task)
+    ? `<button type="button" class="action-btn action-plan" data-action="plan" data-id="${task.id}" aria-label="Add to today's plan: ${escapeHtml(task.title)}" title="Add to today's plan">${icon("i-plan")}</button>`
     : "";
 
   const completeAction = isDone ? "restore" : "complete";
@@ -99,7 +109,8 @@ function createTaskCard(task, canDrag, focusByTask) {
         </div>
       </div>
 
-      <div class="card-actions">
+      <div class="card-actions ${planButton ? "has-plan" : ""}">
+        ${planButton}
         <button type="button" class="action-btn action-edit" data-action="edit" data-id="${task.id}" aria-label="Edit task: ${escapeHtml(task.title)}" title="Edit">
           ${icon("i-edit")}
         </button>
@@ -221,8 +232,7 @@ function getEmptyMessage() {
 
 // show tasks
 export function renderTasks() {
-  // settings and focus pages have no task list
-  if (app.view === "settings" || app.view === "focus") {
+  if (pagesWithoutTasks.includes(app.view)) {
     boardView.hidden = true;
     taskListView.hidden = true;
     emptyState.hidden = true;
@@ -231,6 +241,14 @@ export function renderTasks() {
 
   const visibleTasks = getVisibleTasks();
   const useBoard = app.view === "dashboard" || app.view === "all";
+
+  // the plan already says what is left for today
+  if (visibleTasks.length === 0 && app.view === "today" && !isNarrowed() && app.tasks.some(isPlannedToday)) {
+    boardView.hidden = true;
+    taskListView.hidden = true;
+    emptyState.hidden = true;
+    return;
+  }
 
   // nothing to show
   if (visibleTasks.length === 0) {
