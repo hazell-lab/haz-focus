@@ -335,6 +335,10 @@ export function syncNow() {
   if (running) {
     return running;
   }
+  // say so right away, it may have to wait for another tab first
+  if (status.name !== "other") {
+    setStatus("syncing");
+  }
   running = withLock(runSync).catch(function (error) {
     const kind = error instanceof CloudError ? error.kind : "failed";
     if (kind === "busy") {

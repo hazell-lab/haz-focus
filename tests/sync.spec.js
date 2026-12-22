@@ -242,6 +242,20 @@ test("the account section is accessible and fits small screens", async ({ page, 
   await check();
 });
 
+test("sync now answers right away, also while it has to wait", async ({ page, cloud }) => {
+  await start(page, cloud, [task(1, "Essay")]);
+  await signIn(page);
+  // another tab is syncing
+  await page.evaluate(() => new Promise((ready) => {
+    navigator.locks.request("hazfocus-sync", () => new Promise((release) => { window.releaseLock = release; ready(); }));
+  }));
+  await page.locator("#account-sync").click();
+  await expect(status(page)).toContainText("Syncing");
+  await expect(page.locator("#account-sync")).toBeDisabled();
+  await page.evaluate(() => window.releaseLock());
+  await expect(status(page)).toContainText("Synced at");
+});
+
 test("cancelling the sign in changes nothing", async ({ page, cloud }) => {
   cloud.isDenied = true;
   await start(page, cloud, [task(1, "Essay")]);
