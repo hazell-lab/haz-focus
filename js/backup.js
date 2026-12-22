@@ -1,4 +1,5 @@
 // downloading and restoring a backup file
+import { getSyncWarning } from "./account.js";
 import { NAME_KEY, THEME_KEY } from "./config.js";
 import { getTodayString } from "./dates.js";
 import { openConfirm } from "./dialogs.js";
@@ -11,7 +12,7 @@ import { app } from "./state.js";
 import { writeStorage } from "./storage.js";
 import { normalizeTask, saveTasks } from "./tasks.js";
 import { applyTheme } from "./theme.js";
-import { clampMinutes, focusSettings, getFocusHistory, restoreFocus } from "./timer.js";
+import { cleanFocusSettings, focusSettings, getFocusHistory, restoreFocus } from "./timer.js";
 import { showToast } from "./toast.js";
 import { plural } from "./utils.js";
 
@@ -78,7 +79,6 @@ function readBackup(data) {
     seen.add(task.id);
   });
 
-  const settings = data.focusSettings && typeof data.focusSettings === "object" ? data.focusSettings : {};
   const history = {};
   if (data.focusHistory && typeof data.focusHistory === "object" && !Array.isArray(data.focusHistory)) {
     Object.keys(data.focusHistory).forEach(function (key) {
@@ -95,13 +95,7 @@ function readBackup(data) {
     tasks: cleanTasks,
     name: typeof data.name === "string" ? data.name.trim().replace(/\s+/g, " ").slice(0, 40) : null,
     theme: data.theme === "dark" || data.theme === "light" ? data.theme : null,
-    focusSettings: {
-      focus: clampMinutes(settings.focus, 120, 25),
-      short: clampMinutes(settings.short, 60, 5),
-      long: clampMinutes(settings.long, 60, 15),
-      sound: settings.sound !== false,
-      notify: settings.notify === true
-    },
+    focusSettings: cleanFocusSettings(data.focusSettings),
     focusHistory: history,
     focusSessions: cleanSessions(data.focusSessions),
     dayMinutes: cleanDayMinutes(data.dayMinutes),
@@ -139,7 +133,7 @@ export function handleBackupFile() {
     }
 
     const from = backup.exportedAt ? " from " + backup.exportedAt : "";
-    const message = `Replace your ${plural(app.tasks.length, "task")} with the ${plural(backup.tasks.length, "task")} in this backup${from}? Your name, theme and focus timer settings and history will be replaced too.`;
+    const message = `Replace your ${plural(app.tasks.length, "task")} with the ${plural(backup.tasks.length, "task")} in this backup${from}? Your name, theme and focus timer settings and history will be replaced too.${getSyncWarning()}`;
     openConfirm("Restore backup", message, "Restore", function () {
       restoreBackup(backup);
     }, false);

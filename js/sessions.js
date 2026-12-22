@@ -5,12 +5,20 @@ import { readJson, writeStorage } from "./storage.js";
 import { getFocusHistory } from "./timer.js";
 
 // far more than a year of use, the oldest go first
-const MAX_SESSIONS = 5000;
+export const MAX_SESSIONS = 5000;
 
 // keep only entries with a real day and length
 export function cleanSessions(list) {
   if (!Array.isArray(list)) {
     return [];
+  }
+  // sessions saved before they had an id get one from what they contain,
+  // so the same backup on two devices does not count twice
+  const counts = {};
+  function createId(entry) {
+    const base = [entry.date, entry.taskId || 0, entry.minutes].join("-");
+    counts[base] = (counts[base] || 0) + 1;
+    return base + "-" + counts[base];
   }
   return list
     .filter(function (entry) {
@@ -18,6 +26,7 @@ export function cleanSessions(list) {
     })
     .map(function (entry) {
       const clean = {
+        id: typeof entry.id === "string" && /^[\w-]{1,64}$/.test(entry.id) ? entry.id : createId(entry),
         // blank when the timer ran without a task
         taskId: Number(entry.taskId) || null,
         // kept here too, so the time still counts for its area after the task is deleted
@@ -34,11 +43,21 @@ export function cleanSessions(list) {
 }
 
 export function loadSessions() {
-  app.sessions = cleanSessions(readJson(FOCUS_SESSIONS_KEY));
+  const saved = readJson(FOCUS_SESSIONS_KEY);
+  app.sessions = cleanSessions(saved);
+  // keep new ids, they must stay the same from now on
+  if (Array.isArray(saved) && saved.some(function (entry) { return entry && !entry.id; })) {
+    saveSessions();
+  }
 }
 
 export function saveSessions() {
   writeStorage(FOCUS_SESSIONS_KEY, JSON.stringify(app.sessions));
+}
+
+// unlike crypto.randomUUID this also works on plain http addresses
+function createSessionId() {
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
 }
 
 // save the parts of one finished focus session, one entry per task
@@ -47,9 +66,35 @@ export function addSessions(parts, date) {
     const task = app.tasks.find(function (item) {
       return item.id === part.taskId;
     });
-    return { taskId: part.taskId, category: task ? task.category : "", date: date, minutes: part.minutes };
+    return { id: createSessionId(), taskId: part.taskId, category: task ? task.category : "", date: date, minutes: part.minutes };
   });
   app.sessions = cleanSessions(app.sessions.concat(entries));
+  saveSessions();
+}
+
+// days from before time was saved per task become sessions without a task, so they can be synced
+export function foldHistory() {
+  const totals = {};
+  app.sessions.forEach(function (entry) {
+    if (!entry.sample) {
+      totals[entry.date] = (totals[entry.date] || 0) + entry.minutes;
+    }
+  });
+  const history = getFocusHistory();
+  const missing = Object.keys(history).filter(function (day) { return Math.round(history[day]) > (totals[day] || 0); });
+  if (missing.length === 0) {
+    return;
+  }
+  missing.forEach(function (day) {
+    const minutes = Math.round(history[day]) - (totals[day] || 0);
+    const id = "history-" + day;
+    const saved = app.sessions.find(function (entry) { return entry.id === id; });
+    if (saved) {
+      saved.minutes += minutes;
+    } else {
+      app.sessions.push({ id: id, taskId: null, category: "", date: day, minutes: minutes });
+    }
+  });
   saveSessions();
 }
 

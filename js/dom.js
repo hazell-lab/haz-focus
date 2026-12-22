@@ -68,6 +68,16 @@ export const emptyAddBtn = document.getElementById("empty-add-btn");
 export const dropLists = document.querySelectorAll(".task-list");
 
 // settings elements
+export const accountSection = document.getElementById("account-section");
+export const accountTitle = document.getElementById("account-title");
+export const accountStatus = document.getElementById("account-status");
+export const accountSignInBtn = document.getElementById("account-sign-in");
+export const accountSyncBtn = document.getElementById("account-sync");
+export const accountSignOutBtn = document.getElementById("account-sign-out");
+export const accountOther = document.getElementById("account-other");
+export const accountReplaceBtn = document.getElementById("account-replace");
+export const accountDeleteRow = document.getElementById("account-delete-row");
+export const accountDeleteBtn = document.getElementById("account-delete");
 export const settingsView = document.getElementById("settings-view");
 export const themeSwitch = document.getElementById("theme-switch");
 export const resetSamplesBtn = document.getElementById("reset-samples-btn");

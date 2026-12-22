@@ -99,7 +99,7 @@ test("a finished session is saved on the task and shown on its card", async ({ p
   await page.click("#timer-toggle");
   await page.clock.fastForward("25:01");
   await expect(page.locator("#focus-task-time")).toHaveText("25 min focused on this task so far");
-  expect(await savedSessions(page)).toEqual([{ taskId: 1, category: "study", date: localDate(0), minutes: 25 }]);
+  expect(await savedSessions(page)).toMatchObject([{ taskId: 1, category: "study", date: localDate(0), minutes: 25 }]);
 
   // still there after a reload
   await page.reload();
@@ -147,7 +147,7 @@ test("skipped and reset sessions save no time", async ({ page }) => {
   await page.click("#timer-toggle");
   await page.clock.fastForward("10:00");
   await page.click("#timer-skip");
-  expect(await savedSessions(page)).toEqual([]);
+  expect(await savedSessions(page)).toMatchObject([]);
 });
 
 test("a session that ends while the page is closed is still saved", async ({ page }) => {

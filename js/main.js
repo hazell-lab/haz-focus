@@ -1,4 +1,5 @@
 // starts the app
+import { getSyncWarning, setupAccount } from "./account.js";
 import { handleCardClick, handleMoveChange } from "./actions.js";
 import { downloadBackup, handleBackupFile } from "./backup.js";
 import {
@@ -78,6 +79,7 @@ import {
   selectCategory,
   setView
 } from "./navigation.js";
+import { FOCUS_SESSIONS_KEY, TASKS_KEY } from "./config.js";
 import { setupDay } from "./day.js";
 import { setupPlan } from "./plan.js";
 import { handleNameSubmit, showGreeting, showUserName } from "./profile.js";
@@ -204,7 +206,7 @@ function setupEventListeners() {
 
   // settings
   resetSamplesBtn.addEventListener("click", function () {
-    openConfirm("Load sample tasks", "This will replace all your tasks with the sample tasks.", "Load samples", function () {
+    openConfirm("Load sample tasks", "This will replace all your tasks with the sample tasks." + getSyncWarning(), "Load samples", function () {
       app.tasks = getSampleTasks().map(normalizeTask);
       saveTasks();
       renderApp();
@@ -213,7 +215,7 @@ function setupEventListeners() {
   });
 
   deleteAllBtn.addEventListener("click", function () {
-    openConfirm("Delete all tasks", "Are you sure you want to delete every task?", "Delete all", function () {
+    openConfirm("Delete all tasks", "Are you sure you want to delete every task?" + getSyncWarning(), "Delete all", function () {
       app.tasks = [];
       saveTasks();
       renderApp();
@@ -319,6 +321,21 @@ function init() {
   window.addEventListener("hashchange", openFromHash);
   renderApp();
   registerServiceWorker();
+  setupAccount();
+
+  // another tab saved something, show it here too so an old copy never overwrites it
+  window.addEventListener("storage", function (event) {
+    if (event.newValue === null) {
+      return;
+    }
+    if (event.key === TASKS_KEY) {
+      loadTasks();
+      renderApp();
+    } else if (event.key === FOCUS_SESSIONS_KEY) {
+      loadSessions();
+      renderApp();
+    }
+  });
 
   // refresh dates when the user comes back to the tab,
   // so "due today" and "overdue" stay correct after midnight

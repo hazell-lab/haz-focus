@@ -1,9 +1,9 @@
 // the task list: samples, saving, loading and rules
-import { categories, priorityOrder, statuses, TASKS_KEY } from "./config.js";
+import { categories, priorityOrder, statuses, SYNC_KEY, TASKS_KEY } from "./config.js";
 import { addDays, getTodayString } from "./dates.js";
 import { saveSessions } from "./sessions.js";
 import { app } from "./state.js";
-import { readStorage, writeStorage } from "./storage.js";
+import { readStorage, removeStorage, writeStorage } from "./storage.js";
 
 // check if a task is overdue
 export function isOverdue(task) {
@@ -145,6 +145,13 @@ function getSampleSessions() {
     });
 }
 
+// samples stay in this browser until someone changes them, they are not synced
+const sampleTitles = getSampleTasks().map(function (task) { return task.title; });
+
+export function isUntouchedSample(task) {
+  return task.updatedAt === "" && sampleTitles.includes(task.title);
+}
+
 // a new id that no other task uses, even when two are added in the same millisecond
 export function createTaskId() {
   let id = Date.now();
@@ -170,6 +177,8 @@ export function loadTasks() {
 
   // first visit, use sample tasks
   if (saved === null) {
+    // without tasks there is nothing left to compare an account with, start over
+    removeStorage(SYNC_KEY);
     app.tasks = getSampleTasks().map(normalizeTask);
     saveTasks();
     app.sessions = app.sessions.concat(getSampleSessions());
