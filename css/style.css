@@ -137,6 +137,25 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* views with and without a scrollbar keep the same width */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* the page is empty until the tasks are read, show it in one go instead of pushing things around.
+   it appears by itself after a while in case the script never arrives */
+.is-loading .content,
+.is-loading .footer {
+  visibility: hidden;
+  animation: show-anyway 0s 4s forwards;
+}
+
+@keyframes show-anyway {
+  to {
+    visibility: visible;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-ui);
@@ -2212,6 +2231,11 @@ label.setting-title {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .is-loading .content,
+  .is-loading .footer {
+    animation: show-anyway 0s 4s forwards !important;
   }
 }
 

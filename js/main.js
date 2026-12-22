@@ -320,6 +320,7 @@ function init() {
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
   renderApp();
+  document.querySelector(".app").classList.remove("is-loading");
   registerServiceWorker();
   setupAccount();
 

@@ -43,6 +43,30 @@ test("the app opens offline after the first visit", async ({ page, context }) =>
   await context.setOffline(false);
 });
 
+test("the page does not jump while it loads", async ({ page }) => {
+  // modules arrive a little after the page, like on a real connection
+  await page.route("**/js/*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    window.layoutShift = 0;
+    new PerformanceObserver((list) => {
+      list.getEntries().forEach((entry) => { window.layoutShift += entry.value; });
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await openApp(page);
+  await expect(page.locator("#content")).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.layoutShift)).toBeLessThan(0.02);
+});
+
+test("the page shows up even when the script never arrives", async ({ page }) => {
+  await page.route("**/js/main.js", (route) => route.abort());
+  await page.goto("./");
+  await expect(page.locator("#content")).toBeVisible({ timeout: 8000 });
+});
+
 test("the focus shortcut opens the timer", async ({ page }) => {
   await openApp(page);
   await page.goto("./#focus");
