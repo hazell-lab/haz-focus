@@ -38,7 +38,7 @@
   --sidebar-w: 248px;
   --content-max: 1320px;
   --tabbar-h: 64px;
-  /* the clock face, the same in both themes: time is always marigold on deep green */
+  /* the clock face: time is always marigold, on deep green here and on near black in the dark theme */
   --face: #123d2f;
   --face-2: #225a47;
   --face-line: #4b7a68;
@@ -83,25 +83,30 @@
   color-scheme: light;
 }
 
-/* dark theme: deep green, tuned on its own instead of inverted */
+/* dark theme: black with neutral greys, marigold for time is the one strong colour */
 [data-theme="dark"] {
-  --bg: #0b1410;
-  --surface: #13201a;
-  --surface-2: #1c2c24;
-  --surface-hover: #1a2921;
-  --line: #27382f;
-  --line-strong: #51685c;
-  --ink: #e6efe9;
-  --ink-2: #bccbc2;
-  --ink-3: #97aa9f;
-  --accent: #86d3a9;
-  --accent-hover: #a3e0be;
-  --accent-ink: #062115;
-  --accent-soft: rgba(134, 211, 169, 0.14);
-  --accent-line: rgba(134, 211, 169, 0.5);
+  --face: #171717;
+  --face-2: #333333;
+  --face-line: #5c5c5c;
+  --face-ink: #f7f7f5;
+  --face-ink-2: #c4c4c1;
+  --bg: #000000;
+  --surface: #121212;
+  --surface-2: #1f1f1f;
+  --surface-hover: #1a1a1a;
+  --line: #2b2b2b;
+  --line-strong: #5e5e5e;
+  --ink: #f0f0ee;
+  --ink-2: #c8c8c5;
+  --ink-3: #a1a19e;
+  --accent: #f0f0ee;
+  --accent-hover: #ffffff;
+  --accent-ink: #0a0a0a;
+  --accent-soft: rgba(255, 255, 255, 0.12);
+  --accent-line: rgba(255, 255, 255, 0.45);
   --danger: #ff8f85;
   --danger-soft: rgba(255, 143, 133, 0.14);
-  --success: #86d3a9;
+  --success: #f0f0ee;
   --break: #9cc8f5;
   --prio-high: #ff8f85;
   --prio-medium: #f2b84b;
@@ -111,12 +116,12 @@
   --cat-work: #6fd0dc;
   --cat-coding: #c4b5fd;
   --cat-fitness: #c3dc6b;
-  --chart: #86d3a9;
+  --chart: #d6d6d3;
   --shadow-sm: none;
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.28), 0 10px 28px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.38), 0 28px 72px rgba(0, 0, 0, 0.55);
-  --backdrop: rgba(2, 6, 23, 0.65);
-  --focus: #86d3a9;
+  --backdrop: rgba(0, 0, 0, 0.7);
+  --focus: #f0f0ee;
   color-scheme: dark;
 }
 
@@ -1583,13 +1588,17 @@ label.setting-title {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform var(--dur) var(--ease-out);
 }
-
 .switch.on {
   background: var(--accent);
 }
 
 .switch.on .switch-knob {
   transform: translateX(18px);
+}
+
+/* a white knob would vanish on the white track */
+[data-theme="dark"] .switch.on .switch-knob {
+  background: var(--accent-ink);
 }
 
 .shortcuts div {
@@ -3693,6 +3702,21 @@ body.immersive .focus-task {
    touch: every control is at least 44px to tap
    ========================================================== */
 @media (any-pointer: coarse), (max-width: 720px) {
+  .footer p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-1);
+  }
+
+  .footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .btn,
   .chip-btn,
   .mode-btn,

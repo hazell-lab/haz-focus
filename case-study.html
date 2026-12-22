@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://hazell-lab.github.io/haz-focus/case-study.html">
 
   <meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c1511" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 
@@ -36,6 +36,12 @@
       var savedTheme = localStorage.getItem("HazFocus-theme");
       if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
         document.documentElement.setAttribute("data-theme", "dark");
+      }
+      // the browser bar on phones follows the chosen theme, not the phone's own setting
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+          meta.content = savedTheme === "dark" ? "#000000" : "#eef2ee";
+        });
       }
     } catch (error) {}
   </script>
@@ -63,15 +69,15 @@
       </div>
 
       <figure class="study-demo">
-        <video controls muted playsinline preload="metadata" width="1280" height="800" poster="assets/case-study/demo-poster.webp" aria-label="Demo of HazFocus, 24 seconds, no sound" aria-describedby="demo-steps">
+        <video controls muted playsinline preload="metadata" width="1280" height="800" poster="assets/case-study/demo-poster.webp" aria-label="Demo of HazFocus, 30 seconds, no sound" aria-describedby="demo-steps">
           <source src="assets/case-study/demo.mp4" type="video/mp4">
           <a href="assets/case-study/demo.mp4">Watch the demo</a>
         </video>
         <ol class="study-steps" id="demo-steps">
           <li><time datetime="PT1S">0:01</time>One typed line becomes a task with a date, category, priority and length.</li>
           <li><time datetime="PT7S">0:07</time>The day is filled with what is due, and each task gets a start time.</li>
-          <li><time datetime="PT11S">0:11</time>A focus session runs on the dial, from 25 minutes down to 5.</li>
-          <li><time datetime="PT18S">0:18</time>Light turns to dark, and the plan has moved along with the clock.</li>
+          <li><time datetime="PT12S">0:12</time>A focus session runs on the dial, from 25 minutes down to 5.</li>
+          <li><time datetime="PT23S">0:23</time>Light turns to dark, and the plan has moved along with the clock.</li>
         </ol>
         <figcaption>Recorded in the app with its sample tasks. Only the focus session is sped up. There is no sound.</figcaption>
       </figure>
@@ -93,7 +99,7 @@
       <section class="study-part" aria-labelledby="look">
         <h2 id="look">Giving time one look</h2>
         <div class="study-body">
-          <p>In the redesign, time always looks the same: marigold on a deep green clock face. On the dashboard it is a line of real hours, where each task takes up the time it needs, breaks included. On the focus page it is a kitchen timer dial, where a 25 minute session fills 25 minutes of the dial.</p>
+          <p>In the redesign, time always looks the same: marigold on a dark clock face, deep green in the light theme and near black in the dark one. On the dashboard it is a line of real hours, where each task takes up the time it needs, breaks included. On the focus page it is a kitchen timer dial, where a 25 minute session fills 25 minutes of the dial.</p>
           <p>Everything around it went quiet to make room: flat surfaces, one typeface, and lists set like a timetable. Red is kept for overdue and high priority.</p>
         </div>
         <div class="study-pair">
