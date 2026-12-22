@@ -35,6 +35,30 @@
   <!-- main styles -->
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- load the app's modules together instead of one after another -->
+  <link rel="modulepreload" href="js/actions.js">
+  <link rel="modulepreload" href="js/alerts.js">
+  <link rel="modulepreload" href="js/backup.js">
+  <link rel="modulepreload" href="js/cards.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/dashboard.js">
+  <link rel="modulepreload" href="js/dates.js">
+  <link rel="modulepreload" href="js/dialogs.js">
+  <link rel="modulepreload" href="js/dom.js">
+  <link rel="modulepreload" href="js/drag.js">
+  <link rel="modulepreload" href="js/filters.js">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/navigation.js">
+  <link rel="modulepreload" href="js/profile.js">
+  <link rel="modulepreload" href="js/render.js">
+  <link rel="modulepreload" href="js/state.js">
+  <link rel="modulepreload" href="js/storage.js">
+  <link rel="modulepreload" href="js/tasks.js">
+  <link rel="modulepreload" href="js/theme.js">
+  <link rel="modulepreload" href="js/timer.js">
+  <link rel="modulepreload" href="js/toast.js">
+  <link rel="modulepreload" href="js/utils.js">
+
   <!-- set the theme early so the page does not flash white in dark mode -->
   <script>
     try {
@@ -671,6 +695,6 @@
   <!-- toast messages -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="js/script.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

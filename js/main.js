@@ -1,0 +1,315 @@
+// starts the app
+import { handleCardClick, handleMoveChange } from "./actions.js";
+import { downloadBackup, handleBackupFile } from "./backup.js";
+import {
+  clearFormErrors,
+  closeOnBackdropClick,
+  closeTaskModal,
+  handleConfirmOk,
+  handleFormSubmit,
+  handleModalMouseDown,
+  openConfirm,
+  openTaskModal
+} from "./dialogs.js";
+import {
+  addTaskBtn,
+  agenda,
+  areaList,
+  boardView,
+  cancelBtn,
+  categoryButtons,
+  clearFiltersBtn,
+  closeModalBtn,
+  confirmCancelBtn,
+  confirmModal,
+  confirmOkBtn,
+  deleteAllBtn,
+  dropLists,
+  dueInput,
+  emptyAddBtn,
+  exportBtn,
+  filterCategory,
+  filterDue,
+  filterPriority,
+  filterStatus,
+  filterToggle,
+  header,
+  importBtn,
+  importInput,
+  menuBtn,
+  mobileAddBtn,
+  nameForm,
+  navItems,
+  overlay,
+  resetSamplesBtn,
+  searchInput,
+  sortSelect,
+  taskForm,
+  taskListView,
+  taskModal,
+  themeBtn,
+  themeSwitch,
+  titleInput,
+  toolbar
+} from "./dom.js";
+import {
+  cancelTouchDrag,
+  clearDragState,
+  handleDragLeave,
+  handleDragOver,
+  handleDragStart,
+  handleDrop,
+  handleTouchEnd,
+  handleTouchMove,
+  handleTouchStart
+} from "./drag.js";
+import { loadFilters, syncFilterControls } from "./filters.js";
+import {
+  clearFilters,
+  closeSidebar,
+  handleFilterChange,
+  handleSearch,
+  openFromHash,
+  openSidebar,
+  selectCategory,
+  setView
+} from "./navigation.js";
+import { handleNameSubmit, showGreeting, showUserName } from "./profile.js";
+import { renderApp } from "./render.js";
+import { app } from "./state.js";
+import { getSampleTasks, loadTasks, saveTasks } from "./tasks.js";
+import { loadTheme, toggleTheme } from "./theme.js";
+import { loadFocus, resetTimer, setImmersive, setupFocusListeners, toggleTimer } from "./timer.js";
+import { showToast } from "./toast.js";
+
+// add all event listeners
+function setupEventListeners() {
+  // sidebar
+  menuBtn.addEventListener("click", openSidebar);
+  overlay.addEventListener("click", closeSidebar);
+
+  navItems.forEach(function (item) {
+    item.addEventListener("click", function () {
+      setView(item.dataset.view);
+    });
+  });
+
+  categoryButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      selectCategory(button.dataset.category);
+    });
+  });
+
+  // header
+  searchInput.addEventListener("input", handleSearch);
+  themeBtn.addEventListener("click", toggleTheme);
+  themeSwitch.addEventListener("click", toggleTheme);
+
+  addTaskBtn.addEventListener("click", function () {
+    openTaskModal();
+  });
+
+  emptyAddBtn.addEventListener("click", function () {
+    openTaskModal();
+  });
+
+  mobileAddBtn.addEventListener("click", function () {
+    openTaskModal();
+  });
+
+  // dashboard links like view today
+  document.querySelectorAll("[data-goto]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      setView(button.dataset.goto);
+    });
+  });
+
+  // agenda rows open the task
+  agenda.addEventListener("click", handleCardClick);
+
+  // area rows open the category
+  areaList.addEventListener("click", function (event) {
+    const row = event.target.closest("[data-area]");
+    if (row) {
+      selectCategory(row.dataset.area);
+    }
+  });
+
+  // show a hairline under the header once the page scrolls
+  window.addEventListener("scroll", function () {
+    header.classList.toggle("scrolled", window.scrollY > 4);
+  }, { passive: true });
+
+  // open and close the filter panel on small screens
+  filterToggle.addEventListener("click", function () {
+    const isOpen = toolbar.classList.toggle("filters-open");
+    filterToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  // filters
+  [filterStatus, filterPriority, filterCategory, filterDue, sortSelect].forEach(function (select) {
+    select.addEventListener("change", handleFilterChange);
+  });
+
+  clearFiltersBtn.addEventListener("click", clearFilters);
+
+  // task cards
+  boardView.addEventListener("click", handleCardClick);
+  taskListView.addEventListener("click", handleCardClick);
+  boardView.addEventListener("change", handleMoveChange);
+  taskListView.addEventListener("change", handleMoveChange);
+
+  // drag and drop
+  boardView.addEventListener("dragstart", handleDragStart);
+  boardView.addEventListener("dragend", clearDragState);
+
+  // touch drag and drop
+  boardView.addEventListener("touchstart", handleTouchStart, { passive: true });
+  boardView.addEventListener("touchmove", handleTouchMove, { passive: false });
+  boardView.addEventListener("touchend", handleTouchEnd);
+  boardView.addEventListener("touchcancel", cancelTouchDrag);
+
+  dropLists.forEach(function (list) {
+    list.addEventListener("dragover", handleDragOver);
+    list.addEventListener("dragleave", handleDragLeave);
+    list.addEventListener("drop", handleDrop);
+  });
+
+  // task form
+  taskForm.addEventListener("submit", handleFormSubmit);
+  closeModalBtn.addEventListener("click", closeTaskModal);
+  cancelBtn.addEventListener("click", closeTaskModal);
+  titleInput.addEventListener("input", clearFormErrors);
+  dueInput.addEventListener("change", clearFormErrors);
+  taskModal.addEventListener("mousedown", handleModalMouseDown);
+  taskModal.addEventListener("click", closeOnBackdropClick);
+
+  // confirm modal
+  confirmOkBtn.addEventListener("click", handleConfirmOk);
+  confirmCancelBtn.addEventListener("click", function () {
+    confirmModal.close();
+  });
+  confirmModal.addEventListener("mousedown", handleModalMouseDown);
+  confirmModal.addEventListener("click", closeOnBackdropClick);
+
+  // settings
+  resetSamplesBtn.addEventListener("click", function () {
+    openConfirm("Load sample tasks", "This will replace all your tasks with the sample tasks.", "Load samples", function () {
+      app.tasks = getSampleTasks();
+      saveTasks();
+      renderApp();
+      showToast("Sample tasks loaded");
+    }, false);
+  });
+
+  deleteAllBtn.addEventListener("click", function () {
+    openConfirm("Delete all tasks", "Are you sure you want to delete every task?", "Delete all", function () {
+      app.tasks = [];
+      saveTasks();
+      renderApp();
+      showToast("All tasks deleted", "delete");
+    });
+  });
+
+  // backup
+  exportBtn.addEventListener("click", downloadBackup);
+  importBtn.addEventListener("click", function () {
+    importInput.click();
+  });
+  importInput.addEventListener("change", handleBackupFile);
+
+  // profile name
+  nameForm.addEventListener("submit", handleNameSubmit);
+
+  // keyboard shortcuts
+  document.addEventListener("keydown", handleShortcuts);
+}
+
+// views for the number keys
+const shortcutViews = ["dashboard", "all", "today", "upcoming", "completed", "focus"];
+
+// handle keyboard shortcuts
+function handleShortcuts(event) {
+  if (event.key === "Escape") {
+    // leave distraction-free mode first
+    if (document.body.classList.contains("immersive") && !taskModal.open && !confirmModal.open) {
+      setImmersive(false);
+      return;
+    }
+    // clear the search box first, then close the menu
+    if (document.activeElement === searchInput && searchInput.value !== "") {
+      searchInput.value = "";
+      handleSearch();
+      return;
+    }
+    closeSidebar();
+    return;
+  }
+
+  // ignore shortcuts while typing, with modifier keys or when a dialog is open
+  const target = event.target;
+  const isTyping = target.closest("input, textarea, select, [contenteditable]");
+  if (isTyping || event.ctrlKey || event.metaKey || event.altKey || taskModal.open || confirmModal.open) {
+    return;
+  }
+
+  if (event.key === "n" || event.key === "N") {
+    event.preventDefault();
+    openTaskModal();
+  } else if (event.key === "/") {
+    event.preventDefault();
+    searchInput.focus();
+  } else if (/^[1-6]$/.test(event.key)) {
+    setView(shortcutViews[Number(event.key) - 1]);
+  } else if (app.view === "focus") {
+    // timer keys, buttons keep their own space and enter behaviour
+    if (event.key === " " && !target.closest("button")) {
+      event.preventDefault();
+      toggleTimer();
+    } else if (event.key === "r" || event.key === "R") {
+      resetTimer();
+    } else if (event.key === "f" || event.key === "F") {
+      setImmersive(!document.body.classList.contains("immersive"));
+    }
+  }
+}
+
+// install support and offline use, only works over http or https
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) {
+    return;
+  }
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {
+      // the app still works without it, just not offline
+    });
+  });
+}
+
+function init() {
+  loadTheme();
+  loadTasks();
+  loadFilters();
+  syncFilterControls();
+  showGreeting();
+  showUserName();
+  setupEventListeners();
+  setupFocusListeners();
+  loadFocus();
+  // the focus timer shortcut from the installed app
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+  renderApp();
+  registerServiceWorker();
+
+  // refresh dates when the user comes back to the tab,
+  // so "due today" and "overdue" stay correct after midnight
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) {
+      showGreeting();
+      renderApp();
+    }
+  });
+}
+
+init();

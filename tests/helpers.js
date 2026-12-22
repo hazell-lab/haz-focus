@@ -34,7 +34,7 @@ function localDate(offsetDays = 0) {
 
 // go to a view through the app, works on desktop and phone
 async function goTo(page, view) {
-  await page.evaluate((name) => setView(name), view);
+  await page.locator(`.sidebar [data-view="${view}"]`).dispatchEvent("click");
 }
 
 // read the saved tasks

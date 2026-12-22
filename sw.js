@@ -1,13 +1,34 @@
 // service worker: lets hazfocus open without a connection
 // bump the version when the list of files changes
-const CACHE = "hazfocus-v1";
+const CACHE = "hazfocus-v2";
 const FONT_CACHE = "hazfocus-fonts-v1";
 
 const APP_FILES = [
   "./",
   "index.html",
   "css/style.css",
-  "js/script.js",
+  "js/actions.js",
+  "js/alerts.js",
+  "js/backup.js",
+  "js/cards.js",
+  "js/config.js",
+  "js/dashboard.js",
+  "js/dates.js",
+  "js/dialogs.js",
+  "js/dom.js",
+  "js/drag.js",
+  "js/filters.js",
+  "js/main.js",
+  "js/navigation.js",
+  "js/profile.js",
+  "js/render.js",
+  "js/state.js",
+  "js/storage.js",
+  "js/tasks.js",
+  "js/theme.js",
+  "js/timer.js",
+  "js/toast.js",
+  "js/utils.js",
   "manifest.webmanifest",
   "assets/icons/favicon.svg",
   "assets/icons/icon-192.png",
