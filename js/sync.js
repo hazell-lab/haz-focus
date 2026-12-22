@@ -19,7 +19,8 @@ const LONG_AGO = "1970-01-01T00:00:00.000Z";
 const syncedKeys = [TASKS_KEY, FOCUS_SESSIONS_KEY, FOCUS_SETTINGS_KEY, NAME_KEY, DAY_MINUTES_KEY];
 
 // what the account section shows: off, syncing, synced, offline, signedout, failed or other
-let status = { name: "off", at: 0 };
+// isQuiet: it started by itself, so a screen reader does not have to hear about it
+let status = { name: "off", at: 0, isQuiet: false };
 let statusListener = function () {};
 let timer = null;
 
@@ -32,7 +33,7 @@ export function getSyncStatus() {
 }
 
 function setStatus(name) {
-  status = { name: name, at: name === "synced" ? Date.now() : status.at };
+  status = { name: name, at: name === "synced" ? Date.now() : status.at, isQuiet: isQuiet };
   statusListener();
 }
 
@@ -326,8 +327,23 @@ async function runSync() {
 }
 
 let running = null;
+let isQuiet = false;
 
+// a sync that starts by itself
+function syncQuietly() {
+  if (!running) {
+    isQuiet = true;
+  }
+  return startSync();
+}
+
+// a sync someone asked for
 export function syncNow() {
+  isQuiet = false;
+  return startSync();
+}
+
+function startSync() {
   clearTimeout(timer);
   if (!getAccount()) {
     return Promise.resolve();
@@ -357,7 +373,7 @@ export function syncNow() {
 
 function syncSoon(delay) {
   clearTimeout(timer);
-  timer = setTimeout(syncNow, delay);
+  timer = setTimeout(syncQuietly, delay);
 }
 
 // note a change right away, so it keeps its own time when it can only be sent later
@@ -390,15 +406,15 @@ export function setupSync() {
       queueChange();
     }
   });
-  window.addEventListener("online", syncNow);
+  window.addEventListener("online", syncQuietly);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
-      syncNow();
+      syncQuietly();
     }
   });
   setInterval(function () {
     if (!document.hidden && status.name !== "signedout") {
-      syncNow();
+      syncQuietly();
     }
   }, 60000);
 }
