@@ -266,12 +266,24 @@ table.visually-hidden {
   transform: none;
 }
 
-/* smooth colour change while switching theme only */
-.theme-transition,
-.theme-transition *,
-.theme-transition *::before,
-.theme-transition *::after {
-  transition: background-color var(--dur-slow) var(--ease), border-color var(--dur-slow) var(--ease), color var(--dur-slow) var(--ease), fill var(--dur-slow) var(--ease) !important;
+/* switching theme fades the page as one picture, so everything changes together.
+   the elements themselves jump straight to their new colours underneath */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
+}
+
+/* clicks reach the page while it fades */
+::view-transition {
+  pointer-events: none;
 }
 
 /* ==========================================================

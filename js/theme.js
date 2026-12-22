@@ -3,8 +3,12 @@ import { THEME_KEY } from "./config.js";
 import { themeBtn, themeIcon, themeSwitch } from "./dom.js";
 import { readStorage, writeStorage } from "./storage.js";
 
+let currentTheme = "light";
+let latestFade = null;
+
 // apply light or dark theme
 export function applyTheme(theme) {
+  currentTheme = theme;
   document.documentElement.setAttribute("data-theme", theme);
 
   if (theme === "dark") {
@@ -34,15 +38,27 @@ export function loadTheme() {
 // switch theme and save it
 export function toggleTheme() {
   const root = document.documentElement;
-  const isDark = root.getAttribute("data-theme") === "dark";
-  const newTheme = isDark ? "light" : "dark";
+  currentTheme = currentTheme === "dark" ? "light" : "dark";
+  writeStorage(THEME_KEY, currentTheme);
 
-  // fade colours only while switching, so normal hovers stay fast
-  root.classList.add("theme-transition");
-  applyTheme(newTheme);
-  clearTimeout(toggleTheme.timer);
-  toggleTheme.timer = setTimeout(function () {
-    root.classList.remove("theme-transition");
-  }, 360);
-  writeStorage(THEME_KEY, newTheme);
+  // browsers without view transitions, and people who want less motion, get the new colours at once
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || reduceMotion) {
+    applyTheme(currentTheme);
+    return;
+  }
+
+  root.classList.add("theme-switching");
+  const fade = document.startViewTransition(function () {
+    // the browser calls this a moment later, a quick second click may have changed the theme again
+    applyTheme(currentTheme);
+  });
+  latestFade = fade;
+  // a second click ends the first fade early, that is fine
+  fade.ready.catch(function () {});
+  fade.finished.finally(function () {
+    if (latestFade === fade) {
+      root.classList.remove("theme-switching");
+    }
+  });
 }
