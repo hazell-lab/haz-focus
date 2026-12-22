@@ -76,7 +76,8 @@ export function unlockAudio() {
       document.removeEventListener("keydown", unlockAudio);
     }
     if (audioContext.state === "suspended") {
-      audioContext.resume();
+      // firefox rejects this when the page is left right away, like when signing in
+      Promise.resolve(audioContext.resume()).catch(function () {});
     }
   } catch (error) {
     audioContext = null;
