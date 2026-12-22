@@ -11,9 +11,10 @@ import {
 } from "./dates.js";
 import { boardView, emptyAddBtn, emptyState, emptyText, taskGrid, taskListView } from "./dom.js";
 import { filters, getVisibleTasks, hasActiveFilters } from "./filters.js";
+import { getFocusByTask } from "./sessions.js";
 import { app } from "./state.js";
 import { isDueToday, isOverdue } from "./tasks.js";
-import { capitalize, escapeHtml, icon } from "./utils.js";
+import { capitalize, escapeHtml, formatMinutes, icon } from "./utils.js";
 
 // describe when a task is due, like today, tomorrow or 3 days overdue
 function describeDue(task) {
@@ -37,7 +38,7 @@ function describeDue(task) {
 }
 
 // build html for one task card
-function createTaskCard(task, canDrag) {
+function createTaskCard(task, canDrag, focusByTask) {
   const isDone = task.status === "completed";
   let dueClass = "";
   let dueText = describeDue(task);
@@ -55,6 +56,11 @@ function createTaskCard(task, canDrag) {
 
   const dueMeta = task.dueDate
     ? `<span class="meta ${dueClass}" title="Due ${formatDate(task.dueDate)}">${icon("i-calendar")}${dueText}</span>`
+    : "";
+
+  const focusMinutes = focusByTask[task.id] || 0;
+  const focusMeta = focusMinutes > 0
+    ? `<span class="meta" title="Finished focus time on this task">${icon("i-focus")}${formatMinutes(focusMinutes)}<span class="visually-hidden"> focused</span></span>`
     : "";
 
   const completeAction = isDone ? "restore" : "complete";
@@ -84,6 +90,7 @@ function createTaskCard(task, canDrag) {
             <span class="prio-bars" aria-hidden="true"><i></i><i></i><i></i></span>${capitalize(task.priority)}
           </span>
           ${dueMeta}
+          ${focusMeta}
           <span class="meta meta-cat"><span class="category-dot dot-${task.category}"></span>${capitalize(task.category)}</span>
           <label class="visually-hidden" for="move-${task.id}">Status of ${escapeHtml(task.title)}</label>
           <select class="move-select" id="move-${task.id}" data-id="${task.id}">
@@ -106,6 +113,7 @@ function createTaskCard(task, canDrag) {
 
 // show tasks in the kanban columns
 function renderBoard(visibleTasks) {
+  const focusByTask = getFocusByTask();
   statuses.forEach(function (status) {
     const columnTasks = visibleTasks.filter(function (task) {
       return task.status === status;
@@ -123,7 +131,7 @@ function renderBoard(visibleTasks) {
 
     listElement.innerHTML = columnTasks
       .map(function (task) {
-        return createTaskCard(task, true);
+        return createTaskCard(task, true, focusByTask);
       })
       .join("");
   });
@@ -131,13 +139,14 @@ function renderBoard(visibleTasks) {
 
 // show tasks in a simple grid
 function renderList(visibleTasks) {
-  // sorted by due date, the list reads like a schedule with day headings
-  const groupByDay = filters.sort === "due" && app.view !== "completed";
+  const focusByTask = getFocusByTask();
+  // today, and lists sorted by due date, read like a schedule with day headings
+  const groupByDay = app.view === "today" || (filters.sort === "due" && app.view !== "completed");
 
   if (!groupByDay) {
     taskGrid.innerHTML = visibleTasks
       .map(function (task) {
-        return createTaskCard(task, false);
+        return createTaskCard(task, false, focusByTask);
       })
       .join("");
     return;
@@ -171,12 +180,17 @@ function renderList(visibleTasks) {
     group.tasks.push(task);
   });
 
+  // overdue comes first, the rest keeps the chosen order
+  groups.sort(function (a, b) {
+    return Number(b.key === "overdue") - Number(a.key === "overdue");
+  });
+
   taskGrid.innerHTML = groups
     .map(function (group) {
       return `
         <section class="schedule-group ${group.key === "overdue" ? "is-overdue" : ""}" aria-label="${group.title}">
           <h3 class="schedule-day"><span>${group.title}</span>${group.date ? `<span class="agenda-date">${group.date}</span>` : ""}<span class="schedule-count">${group.tasks.length}</span></h3>
-          <div class="schedule-items">${group.tasks.map(function (task) { return createTaskCard(task, false); }).join("")}</div>
+          <div class="schedule-items">${group.tasks.map(function (task) { return createTaskCard(task, false, focusByTask); }).join("")}</div>
         </section>
       `;
     })
@@ -193,7 +207,7 @@ function getEmptyMessage() {
   }
   if (!hasActiveFilters()) {
     if (app.view === "today") {
-      return "No tasks due today.";
+      return "Nothing due today and nothing overdue.";
     }
     if (app.view === "completed") {
       return "You haven't completed any tasks yet.";

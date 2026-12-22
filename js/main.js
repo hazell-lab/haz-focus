@@ -76,6 +76,7 @@ import {
 } from "./navigation.js";
 import { handleNameSubmit, showGreeting, showUserName } from "./profile.js";
 import { renderApp } from "./render.js";
+import { loadSessions } from "./sessions.js";
 import { app } from "./state.js";
 import { getSampleTasks, loadTasks, saveTasks } from "./tasks.js";
 import { loadTheme, toggleTheme } from "./theme.js";
@@ -289,6 +290,7 @@ function registerServiceWorker() {
 function init() {
   loadTheme();
   loadTasks();
+  loadSessions();
   loadFilters();
   syncFilterControls();
   showGreeting();

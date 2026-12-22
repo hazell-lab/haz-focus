@@ -4,14 +4,14 @@ import { getTodayString } from "./dates.js";
 import { openConfirm, openTaskModal } from "./dialogs.js";
 import { renderApp } from "./render.js";
 import { app } from "./state.js";
-import { saveTasks, setTaskStatus } from "./tasks.js";
+import { createTaskId, markChanged, saveTasks, setTaskStatus } from "./tasks.js";
 import { showToast } from "./toast.js";
 import { prefersReducedMotion } from "./utils.js";
 
 // add new task
 export function addTask(data) {
   const newTask = {
-    id: Date.now(),
+    id: createTaskId(),
     title: data.title,
     description: data.description,
     category: data.category,
@@ -19,8 +19,10 @@ export function addTask(data) {
     dueDate: data.dueDate,
     status: data.status,
     createdAt: getTodayString(),
-    completedAt: data.status === "completed" ? getTodayString() : ""
+    completedAt: data.status === "completed" ? getTodayString() : "",
+    updatedAt: ""
   };
+  markChanged(newTask);
 
   app.tasks.push(newTask);
   saveTasks();
@@ -44,6 +46,7 @@ export function editTask(id, data) {
   task.priority = data.priority;
   task.dueDate = data.dueDate;
   setTaskStatus(task, data.status);
+  markChanged(task);
 
   saveTasks();
   renderApp();
@@ -73,6 +76,7 @@ export function moveTask(id, newStatus) {
 
   const wasCompleted = task.status === "completed";
   setTaskStatus(task, newStatus);
+  markChanged(task);
 
   saveTasks();
   renderApp();

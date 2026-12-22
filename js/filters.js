@@ -3,7 +3,7 @@ import { FILTERS_KEY, priorityOrder } from "./config.js";
 import { filterCategory, filterDue, filterPriority, filterStatus, searchInput, sortSelect } from "./dom.js";
 import { app } from "./state.js";
 import { readStorage, writeStorage } from "./storage.js";
-import { isDueToday, isOverdue, isUpcoming } from "./tasks.js";
+import { isDueToday, isOverdue, isUpcoming, needsToday } from "./tasks.js";
 
 export let filters = {
   search: "",
@@ -54,7 +54,7 @@ export function syncFilterControls() {
 // pick tasks for the current view
 function filterByView(list) {
   if (app.view === "today") {
-    return list.filter(isDueToday);
+    return list.filter(needsToday);
   }
   if (app.view === "upcoming") {
     return list.filter(isUpcoming);

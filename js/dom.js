@@ -119,6 +119,7 @@ export const timerReset = document.getElementById("timer-reset");
 export const timerSkip = document.getElementById("timer-skip");
 export const focusTaskSelect = document.getElementById("focus-task-select");
 export const focusTaskDone = document.getElementById("focus-task-done");
+export const focusTaskTime = document.getElementById("focus-task-time");
 export const focusToday = document.getElementById("focus-today");
 export const immersiveBtn = document.getElementById("immersive-btn");
 export const immersiveText = document.getElementById("immersive-text");

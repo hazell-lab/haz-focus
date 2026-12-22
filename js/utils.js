@@ -25,6 +25,16 @@ export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// minutes as text, like 45 min or 1 h 20 min
+export function formatMinutes(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return rest + " min";
+  }
+  return hours + " h" + (rest > 0 ? " " + rest + " min" : "");
+}
+
 // pick singular or plural words
 export function plural(count, word) {
   return count + " " + word + (count === 1 ? "" : "s");

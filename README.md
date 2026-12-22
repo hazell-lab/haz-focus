@@ -33,11 +33,11 @@ This project was built to practice core frontend skills without any framework or
 - **Statistics** (open, due today, overdue, done) and a progress bar
 - **Workspace dashboard** with an agenda (overdue, today and the next dated tasks grouped by day), area progress per category and a last 7 days chart of completed tasks and focus minutes, all from your own data
 - **Schedule view**: when sorted by due date, task lists are grouped under day headings
-- **Focus timer** (Pomodoro): 25 minute focus sessions, short breaks and a long break after every fourth session, with adjustable lengths, a soft chime, an optional notification when a session ends in the background, a "working on" task, today's focus time and a distraction-free mode
+- **Focus timer** (Pomodoro): 25 minute focus sessions, short breaks and a long break after every fourth session, with adjustable lengths, a soft chime, an optional notification when a session ends in the background, a "working on" task whose finished focus time is saved and shown on its card (split fairly if you switch task in the middle), today's focus time and a distraction-free mode
 - **Keyboard shortcuts**: `N` new task, `/` search, `1`–`6` switch views, `Space` start or pause the timer, `R` reset it, `F` hide distractions, `Esc` close or clear
-- **Views** for Dashboard, All tasks, Today, Upcoming and Completed
+- **Views** for Dashboard, All tasks, Today (open tasks that are due or overdue), Upcoming and Completed
 - **localStorage** for tasks, filters, theme, name and the focus timer (a running timer survives a page reload)
-- **Backup and restore**: download your tasks, name, theme and focus settings and history as a JSON file from **Settings**, and restore it in any browser. Files are checked and cleaned before anything is replaced, and you confirm first
+- **Backup and restore**: download your tasks, name, theme, focus time and timer settings as a JSON file from **Settings**, and restore it in any browser. Files are checked and cleaned before anything is replaced, and you confirm first
 - **Installable app (PWA)**: add it to your home screen or desktop; it opens offline after the first visit, and a shortcut opens straight to the focus timer
 - **Sample tasks** on the first visit, including a few finished earlier in the week so the dashboard chart has something to show
 - Light and dark themes (cool slate with a teal accent), toast notifications, empty states
@@ -52,7 +52,7 @@ HazFocus uses one sans family (Inter) with weight and size for hierarchy, cool s
 
 - HTML5
 - CSS3 (custom properties, grid, flexbox, media queries)
-- JavaScript (vanilla, ES6)
+- JavaScript (vanilla, ES modules, no build step)
 - localStorage
 - Google Fonts (Inter) and an inline SVG icon sprite
 - Web App Manifest and a service worker (offline support), the Notification API
@@ -69,6 +69,7 @@ HazFocus uses one sans family (Inter) with weight and size for hierarchy, cool s
 - **localStorage:** saving and loading data with `JSON.stringify` and `JSON.parse`
 - **Form validation:** custom error messages and `aria-invalid`
 - **Files:** `Blob` downloads and `FileReader` for backup and restore, with validation of untrusted JSON
+- **Modules:** the code is split by topic into small ES modules that import only what they need
 - **Service workers:** caching the app for offline use, network first so updates arrive straight away
 
 ## Folder structure
@@ -87,8 +88,13 @@ haz-focus/
 ├── tests/                 # playwright tests
 ├── css/
 │   └── style.css
-├── js/
-│   └── script.js
+├── js/                    # one module per topic, main.js starts the app
+│   ├── main.js
+│   ├── state.js           # the data the modules share
+│   ├── tasks.js           # task rules, saving and loading
+│   ├── sessions.js        # finished focus time per task
+│   ├── timer.js           # the focus timer
+│   └── ...                # cards, dashboard, drag and drop, backup and more
 ├── assets/
 │   ├── icons/             # favicon and app icons
 │   └── og-image.png       # preview image for shared links
@@ -111,7 +117,7 @@ haz-focus/
    ```
 3. Open `http://127.0.0.1:4173` in your browser.
 
-Without Node.js, open the `haz-focus` folder in **VS Code**, install the **Live Server** extension, right-click `index.html` and choose **Open with Live Server** (it opens at `http://127.0.0.1:5500`). You can also open `index.html` directly in a browser. Installing the app and offline use need it to be served over `http` or `https` (`npm start`, Live Server or GitHub Pages), not opened as a file. An internet connection is needed for the Google Fonts the first time (the app falls back to system fonts without it).
+Without Node.js, open the `haz-focus` folder in **VS Code**, install the **Live Server** extension, right-click `index.html` and choose **Open with Live Server** (it opens at `http://127.0.0.1:5500`). The app has to be served over `http` or `https` like this, because browsers do not load JavaScript modules from a file opened directly. An internet connection is needed for the Google Fonts the first time (the app falls back to system fonts without it).
 
 ## Testing
 

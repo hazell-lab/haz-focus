@@ -22,6 +22,7 @@ const APP_FILES = [
   "js/navigation.js",
   "js/profile.js",
   "js/render.js",
+  "js/sessions.js",
   "js/state.js",
   "js/storage.js",
   "js/tasks.js",

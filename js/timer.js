@@ -8,6 +8,7 @@ import {
   focusMinutesInput,
   focusTaskDone,
   focusTaskSelect,
+  focusTaskTime,
   focusToday,
   focusView,
   immersiveBtn,
@@ -28,10 +29,12 @@ import {
   timerToggleIcon,
   timerToggleText
 } from "./dom.js";
+import { renderApp } from "./render.js";
+import { addSessions, getFocusByTask, splitMinutes } from "./sessions.js";
 import { app } from "./state.js";
 import { readJson, writeStorage } from "./storage.js";
 import { showToast } from "./toast.js";
-import { escapeHtml, plural } from "./utils.js";
+import { escapeHtml, formatMinutes, plural } from "./utils.js";
 
 const SESSIONS_PER_CYCLE = 4;
 const RING_LENGTH = 2 * Math.PI * 112;
@@ -44,7 +47,10 @@ let focusState = {
   endsAt: 0,
   remaining: 0,
   done: 0, // focus sessions finished in this cycle
-  taskId: null
+  taskId: null,
+  length: 0, // length of this session in milliseconds
+  mark: 0, // time left when the current task was picked
+  parts: [] // time already spent on other tasks in this session
 };
 let focusLog = { date: "", sessions: 0, minutes: 0 };
 let timerInterval = null;
@@ -130,7 +136,12 @@ export function loadFocus() {
       endsAt: Number(state.endsAt) || 0,
       remaining: Number(state.remaining) || 0,
       done: Math.min(Math.max(Number(state.done) || 0, 0), SESSIONS_PER_CYCLE),
-      taskId: state.taskId || null
+      taskId: state.taskId || null,
+      length: Number(state.length) || getModeLength(state.mode),
+      mark: Number(state.mark) || getModeLength(state.mode),
+      parts: Array.isArray(state.parts)
+        ? state.parts.filter(function (part) { return part && Number(part.ms) > 0; })
+        : []
     };
   }
 
@@ -161,7 +172,7 @@ export function restoreFocus(settings, history) {
   }
   // the working-on task may not exist in the backup
   if (focusState.taskId !== null && !app.tasks.some(function (task) { return task.id === focusState.taskId; })) {
-    focusState.taskId = null;
+    setFocusTask(null);
   }
   saveFocus();
   syncFocusSettingControls();
@@ -240,6 +251,9 @@ export function toggleTimer() {
     if (focusState.remaining <= 0) {
       focusState.remaining = getModeLength(focusState.mode);
     }
+    if (focusState.status === "idle") {
+      startCounting();
+    }
     focusState.endsAt = Date.now() + focusState.remaining;
     focusState.status = "running";
     unlockAudio();
@@ -247,6 +261,34 @@ export function toggleTimer() {
   }
   saveFocus();
   updateTimerDisplay();
+}
+
+// start a fresh count of the time each task gets
+function startCounting() {
+  focusState.length = focusState.remaining;
+  focusState.mark = focusState.remaining;
+  focusState.parts = [];
+}
+
+// give the time since the last switch to the current task
+function countTaskTime() {
+  const left = getRemaining();
+  if (focusState.mark > left) {
+    focusState.parts.push({ taskId: focusState.taskId, ms: focusState.mark - left });
+  }
+  focusState.mark = left;
+}
+
+// change the task being worked on, also in the middle of a session
+function setFocusTask(taskId) {
+  if (taskId === focusState.taskId) {
+    return;
+  }
+  if (focusState.mode === "focus" && focusState.status !== "idle") {
+    countTaskTime();
+  }
+  focusState.taskId = taskId;
+  saveFocus();
 }
 
 // go back to the start of the current session
@@ -291,10 +333,14 @@ function finishSession(completed) {
       if (focusLog.date !== getTodayString()) {
         focusLog = { date: getTodayString(), sessions: 0, minutes: 0 };
       }
+      // the length it started with, settings may have changed since
+      const minutes = Math.round(focusState.length / 60000) || focusSettings.focus;
       focusLog.sessions += 1;
-      focusLog.minutes += focusSettings.focus;
+      focusLog.minutes += minutes;
       saveFocusLog();
-      addFocusHistory(focusSettings.focus);
+      addFocusHistory(minutes);
+      countTaskTime();
+      addSessions(splitMinutes(focusState.parts, minutes), getTodayString());
     }
     focusState.done = Math.min(focusState.done + 1, SESSIONS_PER_CYCLE);
   } else if (finishedMode === "long") {
@@ -313,6 +359,8 @@ function skipSession() {
 // the clock reached zero
 function completeSession() {
   const finished = finishSession(true);
+  // the finished time shows on the cards and in the week chart
+  renderApp();
   playChime();
   const message = finished === "focus"
     ? "Focus session done. Time for a break."
@@ -417,12 +465,6 @@ export function renderFocusTasks() {
       return priorityOrder[a.priority] - priorityOrder[b.priority];
     });
 
-  // forget a task that was finished or deleted
-  if (focusState.taskId && !open.some(function (task) { return task.id === focusState.taskId; })) {
-    focusState.taskId = null;
-    saveFocus();
-  }
-
   const options = open
     .map(function (task) {
       const selected = task.id === focusState.taskId ? "selected" : "";
@@ -431,14 +473,33 @@ export function renderFocusTasks() {
     .join("");
 
   focusTaskSelect.innerHTML = `<option value="">Nothing in particular</option>${options}`;
+  showFocusTaskTime();
+}
+
+// show how much focus time the chosen task has so far
+function showFocusTaskTime() {
+  const minutes = getFocusByTask()[focusState.taskId] || 0;
   focusTaskDone.hidden = !focusState.taskId;
+  focusTaskTime.hidden = !focusState.taskId;
+  focusTaskTime.textContent = minutes > 0
+    ? `${formatMinutes(minutes)} focused on this task so far`
+    : "No finished focus time on this task yet";
+}
+
+// stop working on a task that was finished or deleted
+export function dropClosedFocusTask() {
+  const isOpen = app.tasks.some(function (task) {
+    return task.id === focusState.taskId && task.status !== "completed";
+  });
+  if (focusState.taskId && !isOpen) {
+    setFocusTask(null);
+  }
 }
 
 // remember the chosen task
 function handleFocusTaskChange() {
-  focusState.taskId = focusTaskSelect.value ? Number(focusTaskSelect.value) : null;
-  focusTaskDone.hidden = !focusState.taskId;
-  saveFocus();
+  setFocusTask(focusTaskSelect.value ? Number(focusTaskSelect.value) : null);
+  showFocusTaskTime();
 }
 
 // complete the task being worked on

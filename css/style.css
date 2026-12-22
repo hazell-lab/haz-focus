@@ -2453,6 +2453,12 @@ label.setting-title {
   outline: none;
 }
 
+.focus-task-time {
+  margin-top: var(--space-2);
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
 .focus-foot {
   display: flex;
   flex-direction: column;
@@ -2911,5 +2917,104 @@ body.immersive .focus-task {
 
   .agenda-cat {
     display: none;
+  }
+}
+
+/* ==========================================================
+   touch: every control is at least 44px to tap
+   ========================================================== */
+@media (any-pointer: coarse), (max-width: 720px) {
+  .btn,
+  .chip-btn,
+  .mode-btn,
+  .link-btn,
+  .nav-item:not(.tab),
+  .category-item {
+    min-height: 44px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .search-box input,
+  .name-field input,
+  .duration input,
+  .focus-task select,
+  .form-group input,
+  .form-group select,
+  .filter-group {
+    height: 44px;
+  }
+
+  .check::after {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* the switch keeps its size, the area around it takes the tap */
+  .switch::before {
+    content: "";
+    position: absolute;
+    inset: -10px -1px;
+  }
+
+  /* status on the left and edit and delete on the right share the card's last row */
+  .card-meta::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .move-select {
+    order: 2;
+    height: 44px;
+    margin-left: 0;
+    padding: 0 28px 0 var(--space-3);
+    background-position: right 10px center;
+    font-size: var(--text-xs);
+  }
+
+  .card-actions {
+    opacity: 1;
+    transform: none;
+    top: auto;
+    right: 8px;
+    bottom: 14px;
+    gap: 0;
+    padding-left: 0;
+    background: none;
+  }
+
+  .action-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .action-btn .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .task-title {
+    padding-right: 0;
+  }
+}
+
+/* very small phones: one lane at a time, so the status menu and buttons fit side by side */
+@media (max-width: 370px) {
+  .board {
+    grid-template-columns: repeat(3, 100%);
+  }
+}
+
+/* touch tablets with the sidebar open: lanes keep a usable width and scroll sideways */
+@media (any-pointer: coarse) and (min-width: 901px) and (max-width: 1180px) {
+  .board {
+    grid-template-columns: repeat(3, minmax(280px, 1fr));
+    padding-bottom: var(--space-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
 }

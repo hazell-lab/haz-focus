@@ -21,8 +21,8 @@ import {
 } from "./dom.js";
 import { filters, getVisibleTasks } from "./filters.js";
 import { app } from "./state.js";
-import { isDueToday, isUpcoming } from "./tasks.js";
-import { getTimerTitlePrefix, renderFocusTasks, setImmersive } from "./timer.js";
+import { isUpcoming, needsToday } from "./tasks.js";
+import { dropClosedFocusTask, getTimerTitlePrefix, renderFocusTasks, setImmersive } from "./timer.js";
 import { capitalize, plural } from "./utils.js";
 
 // show or hide sections for the current view
@@ -72,7 +72,7 @@ function updatePageTitle() {
 // update sidebar counts
 function updateCounts() {
   navCountAll.textContent = app.tasks.length;
-  navCountToday.textContent = app.tasks.filter(isDueToday).length;
+  navCountToday.textContent = app.tasks.filter(needsToday).length;
   navCountUpcoming.textContent = app.tasks.filter(isUpcoming).length;
   navCountCompleted.textContent = app.tasks.filter(function (task) {
     return task.status === "completed";
@@ -91,6 +91,7 @@ function updateCounts() {
 
 // update the whole page
 export function renderApp() {
+  dropClosedFocusTask();
   updateViewLayout();
   updateSidebar();
   updatePageTitle();

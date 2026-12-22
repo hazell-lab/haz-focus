@@ -80,3 +80,83 @@ test("session lengths in settings are kept within limits", async ({ page }) => {
   await page.locator("#focus-minutes").dispatchEvent("change");
   await expect(page.locator("#focus-minutes")).toHaveValue("120");
 });
+
+// two open tasks to time
+const timedTasks = [
+  { id: 1, title: "Write report", category: "study", status: "todo" },
+  { id: 2, title: "Fix the menu", category: "coding", status: "inprogress" }
+];
+
+function savedSessions(page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-sessions") || "[]"));
+}
+
+test("a finished session is saved on the task and shown on its card", async ({ page }) => {
+  await openApp(page, { "HazFocus-tasks": timedTasks });
+  await goTo(page, "focus");
+  await page.selectOption("#focus-task-select", "1");
+  await expect(page.locator("#focus-task-time")).toHaveText("No finished focus time on this task yet");
+  await page.click("#timer-toggle");
+  await page.clock.fastForward("25:01");
+  await expect(page.locator("#focus-task-time")).toHaveText("25 min focused on this task so far");
+  expect(await savedSessions(page)).toEqual([{ taskId: 1, category: "study", date: localDate(0), minutes: 25 }]);
+
+  // still there after a reload
+  await page.reload();
+  await goTo(page, "all");
+  await expect(page.locator('.task-card[data-id="1"]')).toContainText("25 min focused");
+  await expect(page.locator('.task-card[data-id="2"]')).not.toContainText("focused");
+});
+
+test("switching task in the middle splits the time, also after a pause and reload", async ({ page }) => {
+  await openApp(page, { "HazFocus-tasks": timedTasks });
+  await goTo(page, "focus");
+  await page.selectOption("#focus-task-select", "1");
+  await page.click("#timer-toggle");
+  await page.clock.fastForward("10:00");
+  await page.click("#timer-toggle");
+  await page.clock.fastForward("30:00");
+  await page.reload();
+  await goTo(page, "focus");
+  await page.selectOption("#focus-task-select", "2");
+  await page.click("#timer-toggle");
+  await page.clock.fastForward("15:01");
+  const sessions = await savedSessions(page);
+  expect(sessions.map((s) => [s.taskId, s.minutes])).toEqual([[1, 10], [2, 15]]);
+});
+
+test("finishing a task in the middle keeps its time", async ({ page }) => {
+  await openApp(page, { "HazFocus-tasks": timedTasks });
+  await goTo(page, "focus");
+  await page.selectOption("#focus-task-select", "1");
+  await page.click("#timer-toggle");
+  await page.clock.fastForward("20:00");
+  await page.click("#focus-task-done");
+  await page.clock.fastForward("05:01");
+  const sessions = await savedSessions(page);
+  expect(sessions.map((s) => [s.taskId, s.minutes])).toEqual([[1, 20], [null, 5]]);
+});
+
+test("skipped and reset sessions save no time", async ({ page }) => {
+  await openApp(page, { "HazFocus-tasks": timedTasks });
+  await goTo(page, "focus");
+  await page.selectOption("#focus-task-select", "1");
+  await page.click("#timer-toggle");
+  await page.clock.fastForward("10:00");
+  await page.click("#timer-reset");
+  await page.click("#timer-toggle");
+  await page.clock.fastForward("10:00");
+  await page.click("#timer-skip");
+  expect(await savedSessions(page)).toEqual([]);
+});
+
+test("a session that ends while the page is closed is still saved", async ({ page }) => {
+  await openApp(page, { "HazFocus-tasks": timedTasks });
+  await goTo(page, "focus");
+  await page.selectOption("#focus-task-select", "2");
+  await page.click("#timer-toggle");
+  await page.goto("about:blank");
+  await page.clock.fastForward("40:00");
+  await page.goto("./");
+  await expect.poll(async () => (await savedSessions(page)).map((s) => [s.taskId, s.minutes])).toEqual([[2, 25]]);
+});

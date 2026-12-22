@@ -51,6 +51,7 @@
   <link rel="modulepreload" href="js/navigation.js">
   <link rel="modulepreload" href="js/profile.js">
   <link rel="modulepreload" href="js/render.js">
+  <link rel="modulepreload" href="js/sessions.js">
   <link rel="modulepreload" href="js/state.js">
   <link rel="modulepreload" href="js/storage.js">
   <link rel="modulepreload" href="js/tasks.js">
@@ -457,6 +458,7 @@
                 <span>Mark done</span>
               </button>
             </div>
+            <p class="focus-task-time" id="focus-task-time" hidden></p>
           </div>
 
           <div class="focus-foot">
@@ -535,7 +537,7 @@
             <div class="setting-row">
               <div>
                 <p class="setting-title">Back up your data</p>
-                <p class="setting-desc">Download your tasks, name, theme and focus timer settings and history as a file.</p>
+                <p class="setting-desc">Download your tasks, name, theme, focus time and timer settings as a file.</p>
               </div>
               <button type="button" class="btn btn-ghost" id="export-btn">Download backup</button>
             </div>

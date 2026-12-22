@@ -1,5 +1,7 @@
 // installable app, offline use and accessibility
 const { test, expect } = require("@playwright/test");
+const fs = require("node:fs");
+const path = require("node:path");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { openApp, goTo } = require("./helpers");
 
@@ -13,6 +15,17 @@ test("the web app manifest is valid", async ({ page, request }) => {
     expect(response.ok(), icon.src).toBe(true);
   }
   expect(manifest.icons.some((icon) => icon.purpose === "maskable")).toBe(true);
+});
+
+test("every module is saved for offline use and loaded early", async () => {
+  const root = path.join(__dirname, "..");
+  const modules = fs.readdirSync(path.join(root, "js")).map((name) => "js/" + name);
+  const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  for (const name of modules) {
+    expect(worker, name).toContain(`"${name}"`);
+    expect(html, name).toContain(`rel="modulepreload" href="${name}"`);
+  }
 });
 
 test("the app opens offline after the first visit", async ({ page, context }) => {

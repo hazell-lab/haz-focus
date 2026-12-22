@@ -14,6 +14,11 @@ export function isDueToday(task) {
   return task.dueDate === getTodayString();
 }
 
+// check if an open task needs attention today, because it is due or overdue
+export function needsToday(task) {
+  return task.status !== "completed" && (isDueToday(task) || isOverdue(task));
+}
+
 // check if a task is due in the future
 export function isUpcoming(task) {
   return Boolean(task.dueDate) && task.dueDate > getTodayString() && task.status !== "completed";
@@ -100,6 +105,20 @@ function sampleDone(id, title, category, priority, daysAgo) {
   };
 }
 
+// a new id that no other task uses, even when two are added in the same millisecond
+export function createTaskId() {
+  let id = Date.now();
+  while (app.tasks.some(function (task) { return task.id === id; })) {
+    id += 1;
+  }
+  return id;
+}
+
+// remember when a task was last changed
+export function markChanged(task) {
+  task.updatedAt = new Date().toISOString();
+}
+
 // save tasks
 export function saveTasks() {
   writeStorage(TASKS_KEY, JSON.stringify(app.tasks));
@@ -146,7 +165,9 @@ export function normalizeTask(task, index) {
     status: statuses.includes(task.status) ? task.status : "todo",
     createdAt: task.createdAt || getTodayString(),
     // only kept when known, older tasks have no completion date
-    completedAt: task.status === "completed" && typeof task.completedAt === "string" ? task.completedAt : ""
+    completedAt: task.status === "completed" && typeof task.completedAt === "string" ? task.completedAt : "",
+    // when it was last changed, blank for tasks saved before this was recorded
+    updatedAt: typeof task.updatedAt === "string" && !Number.isNaN(Date.parse(task.updatedAt)) ? task.updatedAt : ""
   };
 }
 

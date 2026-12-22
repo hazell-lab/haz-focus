@@ -9,6 +9,7 @@ export const FOCUS_KEY = "HazFocus-focus";
 export const FOCUS_SETTINGS_KEY = "HazFocus-focus-settings";
 export const FOCUS_LOG_KEY = "HazFocus-focus-log";
 export const FOCUS_HISTORY_KEY = "HazFocus-focus-history";
+export const FOCUS_SESSIONS_KEY = "HazFocus-focus-sessions";
 export const DEFAULT_NAME = "";
 
 // labels and settings

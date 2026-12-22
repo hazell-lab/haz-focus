@@ -99,3 +99,82 @@ test("the theme switch is remembered", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("today shows open tasks that are due or overdue, overdue first", async ({ page }) => {
+  await openApp(page, {
+    "HazFocus-tasks": [
+      { id: 1, title: "Late task", dueDate: localDate(-2), status: "todo" },
+      { id: 2, title: "Task for today", dueDate: localDate(0), status: "inprogress" },
+      { id: 3, title: "Finished today", dueDate: localDate(0), status: "completed", completedAt: localDate(0) },
+      { id: 4, title: "Task for tomorrow", dueDate: localDate(1), status: "todo" }
+    ]
+  });
+  await expect(page.locator("#productivity-message")).toHaveText("2 tasks need you today, 1 of them overdue.");
+  await expect(page.locator("#nav-count-today")).toHaveText("2");
+  await goTo(page, "today");
+  await expect(page.locator(".schedule-group .task-title")).toHaveText(["Late task", "Task for today"]);
+  await expect(page.locator(".schedule-day").first()).toContainText("Overdue");
+});
+
+test("changing a task records when, and new tasks never share an id", async ({ page }) => {
+  await page.clock.setFixedTime(new Date());
+  await openApp(page, { "HazFocus-tasks": [{ id: 1, title: "Old task", status: "todo" }] });
+  for (const title of ["First new task", "Second new task"]) {
+    await page.locator("body").press("n");
+    await page.fill("#task-title", title);
+    await page.click("#submit-btn");
+  }
+  let tasks = await savedTasks(page);
+  expect(new Set(tasks.map((t) => t.id)).size).toBe(3);
+  expect(tasks[0].updatedAt || "").toBe("");
+  await goTo(page, "all");
+  await page.locator('.task-card[data-id="1"] select').selectOption("inprogress");
+  tasks = await savedTasks(page);
+  expect(Date.parse(tasks.find((t) => t.id === 1).updatedAt)).toBeGreaterThan(0);
+});
+
+test("controls are at least 44px to tap on a phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch screens only");
+  await openApp(page);
+  const controls = {
+    all: ["#menu-btn", "#theme-btn", "#search-input", "#filter-toggle", ".check", ".move-select", ".action-edit", ".action-delete"],
+    focus: [".mode-btn", "#timer-reset", "#focus-task-select", "#immersive-btn"],
+    settings: ["#theme-switch", "#name-input", "#name-form .btn", "#focus-minutes", "#export-btn"]
+  };
+  for (const [view, selectors] of Object.entries(controls)) {
+    await goTo(page, view);
+    for (const selector of selectors) {
+      // what a finger hits 21px from the middle, because some targets are larger than they look
+      const missed = await page.locator(selector).locator("visible=true").first().evaluate((node) => {
+        node.scrollIntoView({ block: "center", behavior: "instant" });
+        const box = node.getBoundingClientRect();
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        return [[0, -21], [0, 21], [-21, 0], [21, 0]].filter(([dx, dy]) => !node.contains(document.elementFromPoint(x + dx, y + dy)));
+      });
+      expect.soft(missed, `${view} ${selector}`).toEqual([]);
+    }
+  }
+
+  await page.click("#mobile-add-btn");
+  for (const selector of ["#task-title", "#task-category", "#task-priority", "#task-due", "#task-status", "#close-modal-btn", "#submit-btn"]) {
+    expect.soft((await page.locator(selector).boundingBox()).height, selector).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("the status menu and card buttons never overlap", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch screens only");
+  await openApp(page);
+  for (const width of [320, 360, 375, 768, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const view of ["all", "today"]) {
+      await goTo(page, view);
+      const overlaps = await page.locator(".task-card:visible").evaluateAll((cards) => cards.filter((card) => {
+        const menu = card.querySelector(".move-select").getBoundingClientRect();
+        const edit = card.querySelector(".action-edit").getBoundingClientRect();
+        return menu.right > edit.left && menu.bottom > edit.top && menu.top < edit.bottom;
+      }).length);
+      expect(overlaps, `${view} at ${width}px`).toBe(0);
+    }
+  }
+});
