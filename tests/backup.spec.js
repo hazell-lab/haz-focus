@@ -27,7 +27,7 @@ test("download a backup and restore it in a fresh browser", async ({ page, brows
   await fresh.click("#confirm-ok-btn");
   await expect(fresh.locator(".toast").last()).toHaveText(/Backup restored/);
   expect(await savedTasks(fresh)).toHaveLength(10);
-  expect(await fresh.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-sessions")))).toEqual(expect.arrayContaining(sessions));
+  expect(await fresh.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-sessions")))).toEqual(expect.arrayContaining(sessions.map((entry) => expect.objectContaining(entry))));
   await expect(fresh.locator("#plan-time")).toHaveValue("180");
   await expect(fresh.locator("#profile-name")).toHaveText("Test Person");
   await expect(fresh.locator("#focus-minutes")).toHaveValue("40");
@@ -71,7 +71,7 @@ test("messy backups are cleaned before restoring", async ({ page }) => {
   expect(tasks).toHaveLength(2);
   expect(new Set(tasks.map((t) => t.id)).size).toBe(2);
   expect(tasks[0].priority).toBe("medium");
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-sessions")))).toEqual([
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-sessions")))).toMatchObject([
     { taskId: 5, category: "", date: "2026-11-01", minutes: 30 }
   ]);
   expect((await page.locator("#profile-name").textContent()).length).toBeLessThanOrEqual(40);

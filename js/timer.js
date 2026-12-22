@@ -98,17 +98,20 @@ function saveFocusLog() {
   writeStorage(FOCUS_LOG_KEY, JSON.stringify(focusLog));
 }
 
+// timer settings with a valid value for everything
+export function cleanFocusSettings(data) {
+  const settings = data && typeof data === "object" ? data : {};
+  return {
+    focus: clampMinutes(settings.focus, 120, 25),
+    short: clampMinutes(settings.short, 60, 5),
+    long: clampMinutes(settings.long, 60, 15),
+    sound: settings.sound !== false,
+    notify: settings.notify === true
+  };
+}
+
 export function loadFocus() {
-  const settings = readJson(FOCUS_SETTINGS_KEY);
-  if (settings && typeof settings === "object") {
-    focusSettings = {
-      focus: clampMinutes(settings.focus, 120, 25),
-      short: clampMinutes(settings.short, 60, 5),
-      long: clampMinutes(settings.long, 60, 15),
-      sound: settings.sound !== false,
-      notify: settings.notify === true
-    };
-  }
+  focusSettings = cleanFocusSettings(readJson(FOCUS_SETTINGS_KEY));
 
   const log = readJson(FOCUS_LOG_KEY);
   if (log && log.date === getTodayString()) {

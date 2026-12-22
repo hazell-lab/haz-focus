@@ -36,10 +36,13 @@
   <link rel="stylesheet" href="css/style.css">
 
   <!-- load the app's modules together instead of one after another -->
+  <link rel="modulepreload" href="js/account.js">
   <link rel="modulepreload" href="js/actions.js">
   <link rel="modulepreload" href="js/alerts.js">
   <link rel="modulepreload" href="js/backup.js">
   <link rel="modulepreload" href="js/cards.js">
+  <link rel="modulepreload" href="js/cloud-config.js">
+  <link rel="modulepreload" href="js/cloud.js">
   <link rel="modulepreload" href="js/config.js">
   <link rel="modulepreload" href="js/dashboard.js">
   <link rel="modulepreload" href="js/dates.js">
@@ -59,6 +62,7 @@
   <link rel="modulepreload" href="js/sessions.js">
   <link rel="modulepreload" href="js/state.js">
   <link rel="modulepreload" href="js/storage.js">
+  <link rel="modulepreload" href="js/sync.js">
   <link rel="modulepreload" href="js/tasks.js">
   <link rel="modulepreload" href="js/theme.js">
   <link rel="modulepreload" href="js/timer.js">
@@ -614,6 +618,36 @@
               <button type="button" class="switch" id="notify-switch" role="switch" aria-checked="false" aria-label="notify when a session ends" aria-describedby="notify-desc">
                 <span class="switch-knob"></span>
               </button>
+            </div>
+          </div>
+
+          <!-- hidden until a supabase project is set in js/cloud-config.js -->
+          <div class="settings-group" id="account-section" hidden>
+            <h2 class="settings-heading">Account</h2>
+            <div class="setting-row">
+              <div class="setting-text">
+                <p class="setting-title" id="account-title"></p>
+                <p class="setting-desc" id="account-status" role="status"></p>
+              </div>
+              <div class="setting-actions">
+                <button type="button" class="btn btn-primary" id="account-sign-in">Sign in with GitHub</button>
+                <button type="button" class="btn btn-ghost" id="account-sync" hidden>Sync now</button>
+                <button type="button" class="btn btn-ghost" id="account-sign-out" hidden>Sign out</button>
+              </div>
+            </div>
+            <div class="setting-row" id="account-other" hidden>
+              <div class="setting-text">
+                <p class="setting-title">Use this account's tasks</p>
+                <p class="setting-desc">Remove the other account's tasks from this browser and load yours. To keep them, sign out instead.</p>
+              </div>
+              <button type="button" class="btn btn-primary" id="account-replace">Remove and load</button>
+            </div>
+            <div class="setting-row" id="account-delete-row" hidden>
+              <div class="setting-text">
+                <p class="setting-title">Delete account</p>
+                <p class="setting-desc">Delete your account and everything saved in it. The tasks in this browser stay.</p>
+              </div>
+              <button type="button" class="btn btn-danger" id="account-delete">Delete account</button>
             </div>
           </div>
 

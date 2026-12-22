@@ -1,16 +1,19 @@
 // service worker: lets hazfocus open without a connection
 // bump the version when the list of files changes
-const CACHE = "hazfocus-v4";
+const CACHE = "hazfocus-v5";
 const FONT_CACHE = "hazfocus-fonts-v1";
 
 const APP_FILES = [
   "./",
   "index.html",
   "css/style.css",
+  "js/account.js",
   "js/actions.js",
   "js/alerts.js",
   "js/backup.js",
   "js/cards.js",
+  "js/cloud-config.js",
+  "js/cloud.js",
   "js/config.js",
   "js/dashboard.js",
   "js/dates.js",
@@ -30,6 +33,7 @@ const APP_FILES = [
   "js/sessions.js",
   "js/state.js",
   "js/storage.js",
+  "js/sync.js",
   "js/tasks.js",
   "js/theme.js",
   "js/timer.js",
@@ -100,7 +104,8 @@ self.addEventListener("fetch", function (event) {
   // app files: get the newest version online, fall back to the saved one offline
   event.respondWith(
     fetch(request).then(function (response) {
-      if (response.ok) {
+      // the page coming back from sign in has a code in its address, do not keep that
+      if (response.ok && !(request.mode === "navigate" && url.search)) {
         const copy = response.clone();
         caches.open(CACHE).then(function (cache) {
           cache.put(request, copy);
