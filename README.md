@@ -6,7 +6,7 @@ A calm task and focus workspace built with plain HTML, CSS and JavaScript. Insta
 
 **[🔗 Live Demo](https://hazell-lab.github.io/haz-focus/)** · [Source code](https://github.com/hazell-lab/haz-focus) · [Portfolio](https://hazell-lab.github.io)
 
-![HazFocus dashboard with agenda, areas and the last 7 days](docs/screenshot.png)
+![HazFocus dashboard with the day as a line of hours, the agenda and the last 7 days](docs/screenshot.png)
 
 ## Description
 
@@ -44,13 +44,16 @@ This project was built to practice core frontend skills without any framework or
 - **Backup and restore**: download your tasks, plan, name, theme, focus time and timer settings as a JSON file from **Settings**, and restore it in any browser. Files are checked and cleaned before anything is replaced, and you confirm first
 - **Installable app (PWA)**: add it to your home screen or desktop; it opens offline after the first visit, and a shortcut opens straight to the focus timer
 - **Sample tasks** on the first visit, including a few finished earlier in the week with sample focus time, so the chart and the weekly review have something to show. That focus time goes away with the sample tasks
-- Light and dark themes (cool slate with a teal accent), toast notifications, empty states
+- A clock face on the dashboard and Today: the hours around now, with your planned tasks at their times
+- Light and dark themes (pale mineral and deep green), toast notifications, empty states
 - Responsive design with a bottom tab bar, swipeable board lanes and bottom-sheet dialogs on phones
 - Respects reduced-motion preferences
 
 ## Design
 
-HazFocus uses one sans family (Inter) with weight and size for hierarchy, cool slate neutrals and a single calm teal accent (`#0f766e` in light, `#2dd4bf` in dark). Red is kept only for overdue and high-priority status, and amber marks time that ran over a plan. Cards and inputs use soft 10 to 16px corners, the board lanes are tinted surfaces and status chips are pills. All colour tokens live at the top of `css/style.css` and every text pair meets WCAG AA in both themes. Screenshots of the dashboard, board and focus view in both themes, at desktop and phone width, are in [`docs/slate-teal`](docs/slate-teal).
+The design is built around time, and time always looks the same: marigold on a deep green clock face (`#f6b61e` on `#123d2f`). On the dashboard and Today it is a line of real hours, where each planned task takes the time it needs. On Focus it is a kitchen timer, where a 25 minute session fills 25 minutes of the dial.
+
+Everything around the clock face stays quiet: pale mineral backgrounds, flat surfaces without shadows, and lists set like a timetable with days and times on the left. There is one type family, Archivo, with its narrow width for the clock and headings. Red is kept only for overdue and high-priority status, and amber text marks time that ran over a plan. All colour tokens live at the top of `css/style.css`, and the main pages are checked for contrast in both themes by the automated tests. Screenshots of the dashboard, Today, board and focus view in both themes, at desktop and phone width, are in [`docs/screens`](docs/screens).
 
 ## Technologies
 
@@ -58,7 +61,7 @@ HazFocus uses one sans family (Inter) with weight and size for hierarchy, cool s
 - CSS3 (custom properties, grid, flexbox, media queries)
 - JavaScript (vanilla, ES modules, no build step)
 - localStorage
-- Google Fonts (Inter) and an inline SVG icon sprite
+- Google Fonts (Archivo) and an inline SVG icon sprite
 - Web App Manifest and a service worker (offline support), the Notification API
 - Playwright and axe-core for automated tests, GitHub Actions for CI
 
@@ -99,6 +102,7 @@ haz-focus/
 │   ├── sessions.js        # finished focus time per task
 │   ├── timer.js           # the focus timer
 │   ├── plan.js            # plan my day
+│   ├── day.js             # the day as a line of hours
 │   ├── quickadd.js        # turns one line into a task
 │   ├── estimates.js       # planned time against real time
 │   ├── review.js          # the weekly review
@@ -108,7 +112,7 @@ haz-focus/
 │   └── og-image.png       # preview image for shared links
 └── docs/
     ├── screenshot.png
-    └── slate-teal/
+    └── screens/
 ```
 
 ## Setup
