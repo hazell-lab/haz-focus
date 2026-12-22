@@ -1,6 +1,8 @@
 # Sign in and sync
 
-HazFocus works fully without an account. Sync is an extra on top: tasks, finished focus time, name and timer settings can be saved in an account and show up on other devices. Until the steps below are done, the account section in settings stays hidden and nothing leaves the browser.
+HazFocus works fully without an account. Sync is an extra on top: tasks, finished focus time, name and timer settings can be saved in an account and show up on other devices. Nothing leaves the browser before signing in.
+
+The steps below are for running a copy with its own project. While the values in `js/cloud-config.js` are empty, the account section in settings stays hidden.
 
 ## Setup
 
@@ -12,6 +14,8 @@ HazFocus works fully without an account. Sync is an extra on top: tasks, finishe
 4. **Turn on GitHub in Supabase.** Under **Authentication > Sign In / Providers > GitHub**, enter the client ID and client secret from step 3. The secret only belongs there, never in this repository.
 5. **Allow the app's addresses.** Under **Authentication > URL Configuration** set the site URL to `https://hazell-lab.github.io/haz-focus/` and add `http://127.0.0.1:4173/` as a redirect URL for local work.
 6. **Connect the app.** Put the project URL (without a slash at the end) and the **publishable** key (`sb_publishable_...`, under **Settings > API Keys**) in [`js/cloud-config.js`](../js/cloud-config.js). Both are made to be public. Never use the secret key here.
+
+If signing in fails with `bad_oauth_state`, the GitHub page was open for too long. Start again from the app.
 
 ## How it works
 
