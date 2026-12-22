@@ -158,14 +158,14 @@ Without Node.js, open the `haz-focus` folder in **VS Code**, install the **Live 
 
 ## Testing
 
-The tests use [Playwright](https://playwright.dev) and run every feature on a desktop and a phone screen in Chrome, and on an iPhone screen in WebKit, the engine Safari uses: tasks, the board, the dashboard, quick add, the day plan, the weekly review, the focus timer (with a fake clock, so no waiting), backup and restore, offline use and an [axe](https://github.com/dequelabs/axe-core) accessibility check of each main view in both themes.
+The tests use [Playwright](https://playwright.dev) and run every feature on a desktop and a phone screen in Chrome, on an iPhone screen in WebKit, the engine Safari uses, and on a desktop screen in Firefox: tasks, the board, the dashboard, quick add, the day plan, the weekly review, the focus timer (with a fake clock, so no waiting), backup and restore, offline use and an [axe](https://github.com/dequelabs/axe-core) accessibility check of each main view in both themes.
 
 ```bash
 npm install
 npm test
 ```
 
-Locally the tests use your installed Google Chrome, and WebKit once you install it with `npx playwright install webkit`. To run only one, use for example `npm test -- --project=desktop`. On GitHub, the workflow in `.github/workflows/tests.yml` installs Chromium and WebKit and runs them on every push to `main` and on every pull request.
+Locally the tests use your installed Google Chrome, and WebKit and Firefox once you install them with `npx playwright install webkit firefox`. To run only one, use for example `npm test -- --project=desktop`. On GitHub, the workflow in `.github/workflows/tests.yml` installs Chromium, WebKit and Firefox and runs them on every push to `main` and on every pull request.
 
 ## Deploying
 
