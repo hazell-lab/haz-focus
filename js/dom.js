@@ -118,7 +118,13 @@ export const quickAddPreview = document.getElementById("quick-preview");
 // plan my day elements
 export const planView = document.getElementById("plan-view");
 export const planTimeSelect = document.getElementById("plan-time");
-export const planBar = document.getElementById("plan-bar");
+export const dayView = document.getElementById("day-view");
+export const dayClock = document.getElementById("day-clock");
+export const dayNext = document.getElementById("day-next");
+export const dayDetail = document.getElementById("day-detail");
+export const dayPlanBtn = document.getElementById("day-plan-btn");
+export const dayLine = document.getElementById("day-line");
+export const dayBand = document.getElementById("day-band");
 export const planSummary = document.getElementById("plan-summary");
 export const planList = document.getElementById("plan-list");
 export const planFillBtn = document.getElementById("plan-fill");
@@ -140,6 +146,7 @@ export const reviewBody = document.getElementById("review-body");
 // focus timer elements
 export const focusView = document.getElementById("focus-view");
 export const modeButtons = document.querySelectorAll(".mode-btn");
+export const dialNumbers = document.getElementById("dial-numbers");
 export const ringProgress = document.getElementById("ring-progress");
 export const timerTime = document.getElementById("timer-time");
 export const timerLabel = document.getElementById("timer-label");

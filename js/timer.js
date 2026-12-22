@@ -18,6 +18,7 @@ import {
   navTimer,
   notifySwitch,
   pageTitle,
+  dialNumbers,
   ringProgress,
   shortMinutesInput,
   soundSwitch,
@@ -37,7 +38,6 @@ import { showToast } from "./toast.js";
 import { escapeHtml, formatMinutes, plural } from "./utils.js";
 
 const SESSIONS_PER_CYCLE = 4;
-const RING_LENGTH = 2 * Math.PI * 112;
 const modeLabels = { focus: "Focus", short: "Short break", long: "Long break" };
 
 export let focusSettings = { focus: 25, short: 5, long: 15, sound: true, notify: false };
@@ -394,16 +394,33 @@ export function getTimerTitlePrefix() {
   return formatClock(getRemaining()) + " · ";
 }
 
+// the dial is a real hour like a kitchen timer, longer sessions get two hours
+function drawDial(remaining, total) {
+  const dialMinutes = Math.max(total, remaining) > 60 * 60000 ? 120 : 60;
+  if (dialNumbers.dataset.minutes !== String(dialMinutes)) {
+    dialNumbers.dataset.minutes = dialMinutes;
+    let numbers = "";
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * 2 * Math.PI;
+      const x = 120 + 108 * Math.sin(angle);
+      const y = 120 - 108 * Math.cos(angle);
+      numbers += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${(i * dialMinutes) / 12}</text>`;
+    }
+    dialNumbers.innerHTML = numbers;
+  }
+  const share = (remaining / 60000 / dialMinutes) * 100;
+  ringProgress.style.strokeDasharray = `${share.toFixed(3)} 100`;
+}
+
 // draw the clock, ring, buttons and labels
 function updateTimerDisplay() {
   const remaining = getRemaining();
   const total = getModeLength(focusState.mode);
-  const progress = total === 0 ? 0 : 1 - remaining / total;
   const clock = formatClock(remaining);
   const running = focusState.status === "running";
 
   timerTime.textContent = clock;
-  ringProgress.style.strokeDashoffset = String(RING_LENGTH * (1 - progress));
+  drawDial(remaining, total);
   focusView.dataset.mode = focusState.mode;
   focusView.dataset.status = focusState.status;
 

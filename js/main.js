@@ -78,6 +78,7 @@ import {
   selectCategory,
   setView
 } from "./navigation.js";
+import { setupDay } from "./day.js";
 import { setupPlan } from "./plan.js";
 import { handleNameSubmit, showGreeting, showUserName } from "./profile.js";
 import { setupQuickAdd } from "./quickadd.js";
@@ -310,6 +311,7 @@ function init() {
   setupFocusListeners();
   setupQuickAdd();
   setupPlan();
+  setupDay();
   setupReview();
   loadFocus();
   // the focus timer shortcut from the installed app

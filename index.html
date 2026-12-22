@@ -14,12 +14,12 @@
   <meta property="og:image" content="https://hazell-lab.github.io/haz-focus/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The HazFocus dashboard with an agenda, task stats and area progress">
+  <meta property="og:image:alt" content="The HazFocus dashboard with the time, planned tasks on a line of hours and an agenda">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://hazell-lab.github.io/haz-focus/">
 
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1511" media="(prefers-color-scheme: dark)">
   <title>Dashboard | HazFocus</title>
 
   <!-- favicon -->
@@ -27,10 +27,10 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
 
-  <!-- google fonts: inter for the whole interface -->
+  <!-- google fonts: archivo, its narrow width is used for the clock and headings -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 
   <!-- main styles -->
   <link rel="stylesheet" href="css/style.css">
@@ -43,6 +43,7 @@
   <link rel="modulepreload" href="js/config.js">
   <link rel="modulepreload" href="js/dashboard.js">
   <link rel="modulepreload" href="js/dates.js">
+  <link rel="modulepreload" href="js/day.js">
   <link rel="modulepreload" href="js/dialogs.js">
   <link rel="modulepreload" href="js/dom.js">
   <link rel="modulepreload" href="js/drag.js">
@@ -78,7 +79,7 @@
 
   <!-- icon sprite -->
   <svg class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 12V5.5a6.5 6.5 0 0 1 3.25 12.13z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.5 4v16M9.5 11h11"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.5 6.5h10.5M9.5 12h10.5M9.5 17.5h10.5"/><path d="M4 6.5l1 1 1.8-2M4 12l1 1 1.8-2M4 17.5l1 1 1.8-2"/></symbol>
     <symbol id="i-today" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="12" cy="14.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
@@ -246,6 +247,20 @@
           <p class="hero-lede" id="productivity-message"></p>
         </div>
 
+        <!-- the day as a line of hours, on the dashboard and today -->
+        <section class="day" id="day-view" aria-label="your day" hidden>
+          <div class="day-head">
+            <p class="day-clock"><span class="visually-hidden">The time is </span><time id="day-clock"></time></p>
+            <div class="day-text">
+              <p class="day-next" id="day-next"></p>
+              <p class="day-detail" id="day-detail"></p>
+            </div>
+            <button type="button" class="btn day-btn" id="day-plan-btn" data-goto="today">Plan my day</button>
+          </div>
+          <div class="day-line" id="day-line" aria-hidden="true"></div>
+          <p class="day-band" id="day-band" aria-hidden="true"></p>
+        </section>
+
         <!-- add a task from one line -->
         <form class="quick-add" id="quick-add" autocomplete="off" novalidate>
           <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
@@ -263,7 +278,6 @@
               <select id="plan-time"></select>
             </div>
           </div>
-          <div class="plan-bar" id="plan-bar" aria-hidden="true"></div>
           <p class="plan-summary" id="plan-summary"></p>
           <div class="plan-leftover" id="plan-leftover" hidden>
             <p id="plan-leftover-text"></p>
@@ -301,7 +315,7 @@
         <!-- dashboard overview -->
         <section class="dashboard" id="dashboard-section" aria-label="dashboard overview">
           <div class="overview-grid">
-            <!-- agenda for the next seven days -->
+            <!-- agenda for the next seven days, then the days before -->
             <div class="agenda-col">
               <div class="section-head">
                 <h2 class="section-title">Agenda</h2>
@@ -311,9 +325,28 @@
                 </button>
               </div>
               <div class="agenda" id="agenda"></div>
+
+              <!-- the last seven days -->
+              <div class="week">
+                <div class="section-head">
+                  <h2 class="section-title">Last 7 days</h2>
+                  <p class="week-summary" id="week-summary"></p>
+                </div>
+                <p class="week-caption">Tasks completed per day</p>
+                <div class="week-chart" id="week-chart"></div>
+                <table class="visually-hidden" id="week-table">
+                  <caption>Tasks completed and minutes focused in the last 7 days</caption>
+                  <thead><tr><th scope="col">Day</th><th scope="col">Tasks completed</th><th scope="col">Minutes focused</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <button type="button" class="link-btn week-link" data-goto="review">
+                  Weekly review
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+                </button>
+              </div>
             </div>
 
-            <!-- numbers, areas and the week -->
+            <!-- numbers and areas -->
             <div class="overview-stats">
               <dl class="stats">
                 <div class="stat">
@@ -348,25 +381,6 @@
               <div class="areas" id="areas-block">
                 <h2 class="section-title">Areas</h2>
                 <ul class="area-list" id="area-list"></ul>
-              </div>
-
-              <!-- the last seven days -->
-              <div class="week">
-                <div class="section-head">
-                  <h2 class="section-title">Last 7 days</h2>
-                  <p class="week-summary" id="week-summary"></p>
-                </div>
-                <p class="week-caption">Tasks completed per day</p>
-                <div class="week-chart" id="week-chart"></div>
-                <table class="visually-hidden" id="week-table">
-                  <caption>Tasks completed and minutes focused in the last 7 days</caption>
-                  <thead><tr><th scope="col">Day</th><th scope="col">Tasks completed</th><th scope="col">Minutes focused</th></tr></thead>
-                  <tbody></tbody>
-                </table>
-                <button type="button" class="link-btn week-link" data-goto="review">
-                  Weekly review
-                  <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-                </button>
               </div>
             </div>
           </div>
@@ -494,8 +508,11 @@
 
           <div class="timer">
             <svg class="timer-ring" viewBox="0 0 240 240" aria-hidden="true">
-              <circle class="ring-track" cx="120" cy="120" r="112"/>
-              <circle class="ring-progress" id="ring-progress" cx="120" cy="120" r="112"/>
+              <circle class="dial-face" cx="120" cy="120" r="119"/>
+              <circle class="dial-track" cx="120" cy="120" r="76"/>
+              <circle class="ring-progress" id="ring-progress" cx="120" cy="120" r="76" pathLength="100" transform="rotate(-90 120 120)"/>
+              <circle class="dial-ticks" cx="120" cy="120" r="97" pathLength="60" transform="rotate(-90.6 120 120)"/>
+              <g class="dial-numbers" id="dial-numbers"></g>
             </svg>
             <div class="timer-center">
               <p class="timer-time" id="timer-time" role="timer" aria-label="time left">25:00</p>

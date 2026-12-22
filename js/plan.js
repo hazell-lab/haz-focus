@@ -2,11 +2,11 @@
 import { handleCardClick } from "./actions.js";
 import { DAY_MINUTES_KEY, priorityOrder } from "./config.js";
 import { dayHeading, daysFromToday, getTodayString, shortDayDate } from "./dates.js";
+import { renderDay } from "./day.js";
 import {
   planAddBtn,
   planAddRow,
   planAddSelect,
-  planBar,
   planClearBtn,
   planFillBtn,
   planLeftover,
@@ -50,13 +50,13 @@ export function setDayMinutes(value) {
 
 // ---- the tasks in the plan
 
-function getPlan() {
+export function getPlan() {
   return app.tasks.filter(isPlannedToday).sort(function (a, b) {
     return a.planOrder - b.planOrder;
   });
 }
 
-function getOpenPlan() {
+export function getOpenPlan() {
   return getPlan().filter(function (task) { return task.status !== "completed"; });
 }
 
@@ -99,7 +99,7 @@ function toClock(focusMinutes, isStart) {
 }
 
 // when each task starts and ends, in minutes from now
-function getSchedule(list) {
+export function getSchedule(list) {
   const focusByTask = getFocusByTask();
   let total = 0;
   return list.map(function (task) {
@@ -114,12 +114,12 @@ function getPlannedMinutes(list) {
   return schedule.length > 0 ? schedule[schedule.length - 1].end : 0;
 }
 
-function getFocusedToday() {
+export function getFocusedToday() {
   return getFocusByDay()[getTodayString()] || 0;
 }
 
 // a time on the clock, some minutes from now
-function clockTime(offset) {
+export function clockTime(offset) {
   const date = new Date(Date.now() + offset * 60000);
   return String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
 }
@@ -249,24 +249,6 @@ function planRow(item, index, count, focusByTask) {
     </li>`;
 }
 
-// one bar for the whole day: time already focused, each planned task, then what is left
-function renderBar(schedule, focused, planned) {
-  const scale = Math.max(dayMinutes, focused + planned);
-  const parts = [];
-  if (focused > 0) {
-    parts.push(`<span class="plan-part is-focused" style="width: ${(focused / scale) * 100}%"></span>`);
-  }
-  let from = 0;
-  schedule.forEach(function (item) {
-    parts.push(`<span class="plan-part dot-${item.task.category}" style="width: ${((item.end - from) / scale) * 100}%"></span>`);
-    from = item.end;
-  });
-  if (focused + planned > dayMinutes) {
-    parts.push(`<span class="plan-limit" style="left: ${(dayMinutes / scale) * 100}%"></span>`);
-  }
-  planBar.innerHTML = parts.join("");
-}
-
 function renderSummary(focused, planned) {
   const left = dayMinutes - focused - planned;
   const sentences = [];
@@ -297,6 +279,8 @@ function renderAddRow() {
 }
 
 export function renderPlan() {
+  renderDay();
+
   // searching and filtering show every match in one list instead
   planView.hidden = app.view !== "today" || isNarrowed();
   if (planView.hidden) {
@@ -315,7 +299,6 @@ export function renderPlan() {
   const focused = getFocusedToday();
   const focusByTask = getFocusByTask();
 
-  renderBar(schedule, focused, planned);
   renderSummary(focused, planned);
   renderAddRow();
 
