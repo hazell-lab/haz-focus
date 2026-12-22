@@ -85,7 +85,9 @@ async function createCloud() {
       cloud.requests.push(request.method() + " " + url.pathname);
       if (url.pathname === "/auth/v1/authorize") {
         cloud.authorize = url.searchParams;
-        return route.fulfill({ status: 302, headers: { location: url.searchParams.get("redirect_to") + (cloud.isDenied ? "?error=access_denied" : "?code=good-code") } });
+        // a page that goes on by itself, because webkit can not be given a made up redirect
+        const next = url.searchParams.get("redirect_to") + (cloud.isDenied ? "?error=access_denied" : "?code=good-code");
+        return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(next)})</script>` });
       }
       try {
         const [status, data] = await answer(request);

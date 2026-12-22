@@ -121,8 +121,7 @@ test("switching task in the middle splits the time, also after a pause and reloa
   await page.selectOption("#focus-task-select", "2");
   await page.click("#timer-toggle");
   await page.clock.fastForward("15:01");
-  const sessions = await savedSessions(page);
-  expect(sessions.map((s) => [s.taskId, s.minutes])).toEqual([[1, 10], [2, 15]]);
+  await expect.poll(async () => (await savedSessions(page)).map((s) => [s.taskId, s.minutes])).toEqual([[1, 10], [2, 15]]);
 });
 
 test("finishing a task in the middle keeps its time", async ({ page }) => {
