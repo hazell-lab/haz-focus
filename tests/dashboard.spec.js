@@ -15,7 +15,8 @@ test("an area opens its category with a summary", async ({ page }) => {
   await openApp(page);
   await page.locator('.area-row[data-area="coding"]').click();
   await expect(page.locator("#area-summary")).toBeVisible();
-  expect(await page.evaluate(() => filters.category)).toBe("coding");
+  await expect(page.locator("#filter-category")).toHaveValue("coding");
+  await expect(page.locator("#page-title")).toHaveText("Coding tasks");
 });
 
 test("the last 7 days chart shows the sample history on a first visit", async ({ page }) => {

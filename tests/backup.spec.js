@@ -6,7 +6,8 @@ const { openApp, goTo, savedTasks } = require("./helpers");
 const file = (name, data) => ({ name, mimeType: "application/json", buffer: Buffer.from(typeof data === "string" ? data : JSON.stringify(data)) });
 
 test("download a backup and restore it in a fresh browser", async ({ page, browser }) => {
-  await openApp(page, { "HazFocus-name": "Test Person", "HazFocus-focus-settings": { focus: 40, short: 7, long: 20, sound: false } });
+  const sessions = [{ taskId: 7, category: "study", date: "2026-11-02", minutes: 40 }];
+  await openApp(page, { "HazFocus-focus-sessions": sessions, "HazFocus-name": "Test Person", "HazFocus-focus-settings": { focus: 40, short: 7, long: 20, sound: false } });
   await goTo(page, "settings");
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#export-btn")]);
   expect(download.suggestedFilename()).toMatch(/^hazfocus-backup-\d{4}-\d{2}-\d{2}\.json$/);
@@ -26,6 +27,7 @@ test("download a backup and restore it in a fresh browser", async ({ page, brows
   await fresh.click("#confirm-ok-btn");
   await expect(fresh.locator(".toast").last()).toHaveText(/Backup restored/);
   expect(await savedTasks(fresh)).toHaveLength(10);
+  expect(await fresh.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-sessions")))).toEqual(sessions);
   await expect(fresh.locator("#profile-name")).toHaveText("Test Person");
   await expect(fresh.locator("#focus-minutes")).toHaveValue("40");
   await context.close();
@@ -60,13 +62,17 @@ test("messy backups are cleaned before restoring", async ({ page }) => {
   await page.setInputFiles("#import-input", file("m.json", {
     app: "HazFocus", version: 1, name: "<b>A very long name that keeps going well past forty</b>", theme: "purple",
     tasks: [{ id: 5, title: "One", priority: "urgent" }, { id: 5, title: "Two" }, null, 42],
-    focusSettings: { focus: 999 }, focusHistory: { bad: 1, "2026-11-01": "30" }
+    focusSettings: { focus: 999 }, focusHistory: { bad: 1, "2026-11-01": "30" },
+    focusSessions: [{ taskId: "5", category: "nope", date: "2026-11-01", minutes: "30" }, { date: "yesterday", minutes: 5 }, null]
   }));
   await page.click("#confirm-ok-btn");
   const tasks = await savedTasks(page);
   expect(tasks).toHaveLength(2);
   expect(new Set(tasks.map((t) => t.id)).size).toBe(2);
   expect(tasks[0].priority).toBe("medium");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-sessions")))).toEqual([
+    { taskId: 5, category: "", date: "2026-11-01", minutes: 30 }
+  ]);
   expect((await page.locator("#profile-name").textContent()).length).toBeLessThanOrEqual(40);
   await expect(page.locator("#focus-minutes")).toHaveValue("120");
 });

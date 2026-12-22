@@ -35,6 +35,31 @@
   <!-- main styles -->
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- load the app's modules together instead of one after another -->
+  <link rel="modulepreload" href="js/actions.js">
+  <link rel="modulepreload" href="js/alerts.js">
+  <link rel="modulepreload" href="js/backup.js">
+  <link rel="modulepreload" href="js/cards.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/dashboard.js">
+  <link rel="modulepreload" href="js/dates.js">
+  <link rel="modulepreload" href="js/dialogs.js">
+  <link rel="modulepreload" href="js/dom.js">
+  <link rel="modulepreload" href="js/drag.js">
+  <link rel="modulepreload" href="js/filters.js">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/navigation.js">
+  <link rel="modulepreload" href="js/profile.js">
+  <link rel="modulepreload" href="js/render.js">
+  <link rel="modulepreload" href="js/sessions.js">
+  <link rel="modulepreload" href="js/state.js">
+  <link rel="modulepreload" href="js/storage.js">
+  <link rel="modulepreload" href="js/tasks.js">
+  <link rel="modulepreload" href="js/theme.js">
+  <link rel="modulepreload" href="js/timer.js">
+  <link rel="modulepreload" href="js/toast.js">
+  <link rel="modulepreload" href="js/utils.js">
+
   <!-- set the theme early so the page does not flash white in dark mode -->
   <script>
     try {
@@ -433,6 +458,7 @@
                 <span>Mark done</span>
               </button>
             </div>
+            <p class="focus-task-time" id="focus-task-time" hidden></p>
           </div>
 
           <div class="focus-foot">
@@ -511,7 +537,7 @@
             <div class="setting-row">
               <div>
                 <p class="setting-title">Back up your data</p>
-                <p class="setting-desc">Download your tasks, name, theme and focus timer settings and history as a file.</p>
+                <p class="setting-desc">Download your tasks, name, theme, focus time and timer settings as a file.</p>
               </div>
               <button type="button" class="btn btn-ghost" id="export-btn">Download backup</button>
             </div>
@@ -671,6 +697,6 @@
   <!-- toast messages -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="js/script.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
