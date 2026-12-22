@@ -105,6 +105,30 @@ test("empty pages fit the screen as well", async ({ page }) => {
   }
 });
 
+test("the theme fades as a whole and quick clicks end on the right one", async ({ page }) => {
+  const errors = await openApp(page, { "HazFocus-theme": "light" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const html = page.locator("html");
+  // one fade for the page, not one for every element
+  const animations = await page.evaluate(async () => {
+    document.querySelector("#theme-btn").click();
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    return document.getAnimations().filter((animation) => animation instanceof CSSTransition).length;
+  });
+  expect(animations).toBe(0);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).not.toHaveClass(/theme-switching/);
+
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) document.querySelector("#theme-btn").click();
+  });
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(html).not.toHaveClass(/theme-switching/);
+  expect(await page.evaluate(() => localStorage.getItem("HazFocus-theme"))).toBe("light");
+  await expect(page.locator("#theme-btn")).toHaveAttribute("aria-label", "switch to dark theme");
+  expect(errors).toEqual([]);
+});
+
 test("the theme switch is remembered", async ({ page }) => {
   await openApp(page, { "HazFocus-theme": "light" });
   await page.click("#theme-btn");
