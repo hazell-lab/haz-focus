@@ -3,6 +3,7 @@ import { NAME_KEY, THEME_KEY } from "./config.js";
 import { getTodayString } from "./dates.js";
 import { openConfirm } from "./dialogs.js";
 import { importInput } from "./dom.js";
+import { cleanDayMinutes, getDayMinutes, setDayMinutes } from "./plan.js";
 import { getUserName, showUserName } from "./profile.js";
 import { renderApp } from "./render.js";
 import { cleanSessions, saveSessions } from "./sessions.js";
@@ -29,7 +30,8 @@ function buildBackup() {
     theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
     focusSettings: focusSettings,
     focusHistory: getFocusHistory(),
-    focusSessions: app.sessions
+    focusSessions: app.sessions,
+    dayMinutes: getDayMinutes()
   };
 }
 
@@ -102,6 +104,7 @@ function readBackup(data) {
     },
     focusHistory: history,
     focusSessions: cleanSessions(data.focusSessions),
+    dayMinutes: cleanDayMinutes(data.dayMinutes),
     exportedAt: isNaN(exported) ? "" : exported.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
   };
 }
@@ -164,6 +167,7 @@ function restoreBackup(backup) {
 
   app.sessions = backup.focusSessions;
   saveSessions();
+  setDayMinutes(backup.dayMinutes);
   restoreFocus(backup.focusSettings, backup.focusHistory);
 
   renderApp();

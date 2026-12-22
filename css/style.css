@@ -1408,7 +1408,8 @@ select option {
   height: 15px;
 }
 
-.action-edit:hover { background: var(--surface-2); color: var(--ink); }
+.action-edit:hover,
+.action-plan:hover { background: var(--surface-2); color: var(--ink); }
 .action-delete:hover { background: var(--danger-soft); color: var(--danger); }
 
 /* touch screens always show the actions */
@@ -2167,8 +2168,11 @@ label.setting-title {
   }
 
   .form-row {
-    grid-template-columns: 1fr;
-    gap: 0;
+    gap: var(--space-3);
+  }
+
+  .form-group {
+    margin-bottom: var(--space-4);
   }
 
   .modal {
@@ -2757,6 +2761,7 @@ body.immersive .focus-task {
 }
 
 .week-value {
+  white-space: nowrap;
   margin-bottom: 4px;
   color: var(--ink-2);
   font-size: var(--text-xs);
@@ -2821,19 +2826,19 @@ body.immersive .focus-task {
   transform: translate(0, 0);
 }
 
-.week-chart.is-empty::before {
-  content: "Fills in as you complete tasks.";
-  grid-column: 1 / -1;
-  grid-row: 1;
-  align-self: center;
-  justify-self: center;
-  margin-top: -18px;
-  color: var(--ink-3);
-  font-size: var(--text-xs);
+.week-chart.is-empty {
+  position: relative;
 }
 
-.week-chart.is-empty .week-day {
-  grid-row: 1;
+.week-chart.is-empty::before {
+  content: "Fills in as you complete tasks.";
+  position: absolute;
+  top: 32px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
 }
 
 /* summary for one category */
@@ -2921,6 +2926,570 @@ body.immersive .focus-task {
 }
 
 /* ==========================================================
+   quick add
+   ========================================================== */
+/* longer than planned, red stays for overdue and high priority */
+.is-over {
+  color: var(--prio-medium);
+}
+
+.quick-add {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  max-width: 820px;
+  margin-bottom: var(--space-6);
+}
+
+.quick-add > .icon {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  stroke-width: 2.2;
+  pointer-events: none;
+}
+
+.quick-add input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-4) 0 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-base);
+}
+
+.quick-add input::placeholder {
+  color: var(--ink-3);
+}
+
+.quick-add input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+.quick-add input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.quick-add .btn {
+  height: 44px;
+}
+
+/* what the line was understood as, keeps its height so the page does not jump */
+.quick-preview {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-3);
+  min-height: 22px;
+  padding-left: 2px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.quick-preview:has(> span:only-child) {
+  display: block;
+}
+
+.quick-preview span {
+  color: var(--ink-2);
+}
+
+.quick-preview strong {
+  max-width: 100%;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.quick-preview .quick-part {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.quick-preview.is-error {
+  color: var(--danger);
+}
+
+/* ==========================================================
+   plan my day
+   ========================================================== */
+.plan {
+  max-width: 820px;
+  margin-bottom: var(--space-8);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.plan-heading {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* the day as one bar, every planned task takes its share */
+.plan-bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.plan-part {
+  flex: none;
+  min-width: 3px;
+  height: 100%;
+  border-right: 2px solid var(--surface);
+  margin-right: -2px;
+}
+
+.plan-part.is-focused {
+  background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, transparent 2px 6px);
+}
+
+/* where the time runs out */
+.plan-limit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-left: 3px solid var(--ink);
+  background: repeating-linear-gradient(135deg, var(--surface) 0 4px, transparent 4px 8px);
+}
+
+.plan-summary {
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.plan-summary strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.plan-summary strong.is-over {
+  color: var(--prio-medium);
+}
+
+.plan time {
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-leftover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
+}
+
+.plan-leftover p {
+  flex: 1 1 260px;
+}
+
+.plan-leftover div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.plan-list {
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-item {
+  display: grid;
+  grid-template-columns: 48px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.plan-time {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.plan-item .check {
+  margin: 0;
+}
+
+.plan-title {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.plan-title:hover {
+  color: var(--accent);
+}
+
+.plan-item.is-completed .plan-title {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.plan-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.plan-note .category-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 1px 0;
+}
+
+.plan-actions {
+  display: flex;
+  align-items: center;
+}
+
+.plan-actions .action-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.action-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.plan-start {
+  color: var(--accent);
+}
+
+.plan-empty {
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.plan-foot,
+.plan-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plan-foot {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.plan-add {
+  flex: 1 1 260px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.plan-add select {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 32px 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%2364748b' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
+/* time needed and plan for today in the task form */
+.form-tip {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: start;
+  min-height: 44px;
+  margin-top: 20px;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.form-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* ==========================================================
+   weekly review
+   ========================================================== */
+.review {
+  max-width: 1080px;
+}
+
+.review-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.review-range {
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.review-range strong {
+  font-weight: 600;
+}
+
+.review-range span {
+  color: var(--ink-2);
+}
+
+.icon-back {
+  transform: rotate(180deg);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.review-head {
+  margin: var(--space-6) 0 var(--space-8);
+}
+
+.review-headline {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.review-side {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.review-part .section-title {
+  margin-bottom: var(--space-3);
+}
+
+.review-lede {
+  margin-bottom: var(--space-4);
+  color: var(--ink-2);
+}
+
+.review-note,
+.review-empty {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.compare-list,
+.review-open {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.compare-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.compare-title span {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.compare-title span:not(.is-over) {
+  color: var(--accent);
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+}
+
+.compare-row span:last-child {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.compare-bar {
+  width: var(--size);
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart);
+}
+
+.compare-bar.is-planned {
+  background: var(--line-strong);
+}
+
+.spent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.dot-none {
+  background: var(--ink-3);
+}
+
+.review-open li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.review-open strong {
+  display: block;
+  font-weight: 600;
+}
+
+.review-due,
+.review-planned {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* tooltips near the edges open inwards */
+.week-day:nth-child(-n + 3)::after,
+.week-day:nth-child(-n + 3):hover::after,
+.week-day:nth-child(-n + 3):focus-visible::after {
+  left: 0;
+  transform: none;
+}
+
+.week-day:nth-last-child(-n + 3)::after,
+.week-day:nth-last-child(-n + 3):hover::after,
+.week-day:nth-last-child(-n + 3):focus-visible::after {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.week-link {
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 1000px) {
+  .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+@media (max-width: 720px) {
+  .week-day::after {
+    max-width: 180px;
+  }
+
+  .plan {
+    padding: var(--space-4);
+  }
+
+  .plan-budget {
+    flex: 1 1 100%;
+  }
+
+  /* the buttons move under the task */
+  .plan-item {
+    grid-template-columns: 44px auto minmax(0, 1fr);
+  }
+
+  .plan-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    margin-top: calc(var(--space-2) * -1);
+  }
+
+  .plan-add {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .plan-item.is-completed .plan-actions {
+    display: none;
+  }
+
+}
+
+/* ==========================================================
    touch: every control is at least 44px to tap
    ========================================================== */
 @media (any-pointer: coarse), (max-width: 720px) {
@@ -2942,10 +3511,15 @@ body.immersive .focus-task {
   .name-field input,
   .duration input,
   .focus-task select,
+  .plan-add select,
   .form-group input,
-  .form-group select,
-  .filter-group {
+  .form-group select {
     height: 44px;
+  }
+
+  /* the border is around the select, so it needs a little more */
+  .filter-group {
+    height: 46px;
   }
 
   .check::after {
@@ -3004,6 +3578,21 @@ body.immersive .focus-task {
 
 /* very small phones: one lane at a time, so the status menu and buttons fit side by side */
 @media (max-width: 370px) {
+  .task-card:has(.has-plan) .move-select {
+    width: 86px;
+    padding: 0 16px 0 8px;
+    background-position: right 4px center;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .form-check {
+    margin: 0 0 var(--space-4);
+  }
+
   .board {
     grid-template-columns: repeat(3, 100%);
   }

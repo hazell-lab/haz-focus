@@ -46,11 +46,15 @@
   <link rel="modulepreload" href="js/dialogs.js">
   <link rel="modulepreload" href="js/dom.js">
   <link rel="modulepreload" href="js/drag.js">
+  <link rel="modulepreload" href="js/estimates.js">
   <link rel="modulepreload" href="js/filters.js">
   <link rel="modulepreload" href="js/main.js">
   <link rel="modulepreload" href="js/navigation.js">
+  <link rel="modulepreload" href="js/plan.js">
   <link rel="modulepreload" href="js/profile.js">
+  <link rel="modulepreload" href="js/quickadd.js">
   <link rel="modulepreload" href="js/render.js">
+  <link rel="modulepreload" href="js/review.js">
   <link rel="modulepreload" href="js/sessions.js">
   <link rel="modulepreload" href="js/state.js">
   <link rel="modulepreload" href="js/storage.js">
@@ -99,6 +103,10 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.8" y="5.5" width="3.6" height="13" rx="1" fill="currentColor"/><rect x="13.6" y="5.5" width="3.6" height="13" rx="1" fill="currentColor"/></symbol>
     <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 6.5l8.5 5.5L6 17.5z"/><path d="M18 6v12"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5v-5M12 16.5v-11M17 16.5v-8"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><path d="M20.5 11V7a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H12M3.5 9.5h17M8 3v4M16 3v4M18 14.5v6M15 17.5h6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   </svg>
 
@@ -146,6 +154,10 @@
           <svg class="icon" aria-hidden="true"><use href="#i-focus"/></svg>
           <span class="nav-label">Focus</span>
           <span class="nav-timer" id="nav-timer" hidden></span>
+        </button>
+        <button type="button" class="nav-item" data-view="review">
+          <svg class="icon" aria-hidden="true"><use href="#i-review"/></svg>
+          <span class="nav-label">Weekly review</span>
         </button>
       </nav>
 
@@ -229,13 +241,65 @@
       <!-- page content -->
       <main class="content" id="content" tabindex="-1">
 
+        <div class="hero" id="hero">
+          <h2 class="hero-title"><span id="greeting-text"></span><span class="hero-name" id="hero-name">.</span></h2>
+          <p class="hero-lede" id="productivity-message"></p>
+        </div>
+
+        <!-- add a task from one line -->
+        <form class="quick-add" id="quick-add" autocomplete="off" novalidate>
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+          <input type="text" id="quick-input" maxlength="160" placeholder="Quick add a task" aria-label="quick add a task" aria-describedby="quick-preview" aria-keyshortcuts="q" enterkeyhint="done">
+          <button type="submit" class="btn btn-ghost">Add</button>
+          <p class="quick-preview" id="quick-preview"></p>
+        </form>
+
+        <!-- plan my day, on the today page -->
+        <section class="plan" id="plan-view" aria-labelledby="plan-heading" hidden>
+          <div class="plan-head">
+            <h2 class="plan-heading" id="plan-heading">Plan my day</h2>
+            <div class="filter-group plan-budget">
+              <label for="plan-time">Time I have today</label>
+              <select id="plan-time"></select>
+            </div>
+          </div>
+          <div class="plan-bar" id="plan-bar" aria-hidden="true"></div>
+          <p class="plan-summary" id="plan-summary"></p>
+          <div class="plan-leftover" id="plan-leftover" hidden>
+            <p id="plan-leftover-text"></p>
+            <div>
+              <button type="button" class="btn btn-primary" data-leftover="carry">Move to today</button>
+              <button type="button" class="btn btn-ghost" data-leftover="drop">Leave out</button>
+            </div>
+          </div>
+          <ol class="plan-list" id="plan-list"></ol>
+          <div class="plan-foot">
+            <button type="button" class="btn btn-primary" id="plan-fill">Fill my day</button>
+            <div class="plan-add" id="plan-add-row">
+              <select id="plan-add-select" aria-label="task to add to the plan"></select>
+              <button type="button" class="btn btn-ghost" id="plan-add-btn">Add to plan</button>
+            </div>
+            <button type="button" class="chip-btn" id="plan-clear">Clear plan</button>
+          </div>
+          <p class="visually-hidden" id="plan-live" aria-live="polite"></p>
+        </section>
+
+        <!-- weekly review -->
+        <section class="review" id="review-view" aria-label="weekly review" hidden>
+          <div class="review-nav">
+            <button type="button" class="icon-btn" id="review-prev" aria-label="week before">
+              <svg class="icon icon-back" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+            <p class="review-range" id="review-range" aria-live="polite"></p>
+            <button type="button" class="icon-btn" id="review-next" aria-label="week after">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+          <div id="review-body"></div>
+        </section>
+
         <!-- dashboard overview -->
         <section class="dashboard" id="dashboard-section" aria-label="dashboard overview">
-          <div class="hero">
-            <h2 class="hero-title"><span id="greeting-text"></span><span class="hero-name" id="hero-name">.</span></h2>
-            <p class="hero-lede" id="productivity-message"></p>
-          </div>
-
           <div class="overview-grid">
             <!-- agenda for the next seven days -->
             <div class="agenda-col">
@@ -299,6 +363,10 @@
                   <thead><tr><th scope="col">Day</th><th scope="col">Tasks completed</th><th scope="col">Minutes focused</th></tr></thead>
                   <tbody></tbody>
                 </table>
+                <button type="button" class="link-btn week-link" data-goto="review">
+                  Weekly review
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+                </button>
               </div>
             </div>
           </div>
@@ -569,8 +637,9 @@
             <h2 class="settings-heading">Keyboard shortcuts</h2>
             <dl class="shortcuts">
               <div><dt><kbd>N</kbd></dt><dd>New task</dd></div>
+              <div><dt><kbd>Q</kbd></dt><dd>Quick add a task from one line</dd></div>
               <div><dt><kbd>/</kbd></dt><dd>Search tasks</dd></div>
-              <div><dt><kbd>1</kbd> – <kbd>6</kbd></dt><dd>Dashboard, All tasks, Today, Upcoming, Completed, Focus</dd></div>
+              <div><dt><kbd>1</kbd> – <kbd>7</kbd></dt><dd>Dashboard, All tasks, Today, Upcoming, Completed, Focus, Weekly review</dd></div>
               <div><dt><kbd>Space</kbd></dt><dd>Start or pause the focus timer</dd></div>
               <div><dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Reset the timer, hide distractions</dd></div>
               <div><dt><kbd>Esc</kbd></dt><dd>Close menu or dialog, clear search, leave distraction-free mode</dd></div>
@@ -672,6 +741,15 @@
               <option value="completed">Completed</option>
             </select>
           </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-estimate">Time needed</label>
+            <select id="task-estimate" aria-describedby="estimate-tip"></select>
+            <p class="form-tip" id="estimate-tip" hidden></p>
+          </div>
+          <label class="form-check"><input type="checkbox" id="task-plan"><span>Plan for today</span></label>
         </div>
 
         <div class="modal-actions">

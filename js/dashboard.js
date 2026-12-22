@@ -21,10 +21,10 @@ import {
   weekTableBody
 } from "./dom.js";
 import { filters } from "./filters.js";
+import { getFocusByDay } from "./sessions.js";
 import { app } from "./state.js";
-import { isDueToday, isOverdue } from "./tasks.js";
-import { getFocusHistory } from "./timer.js";
-import { capitalize, escapeHtml, plural } from "./utils.js";
+import { isDueToday, isOverdue, needsToday } from "./tasks.js";
+import { capitalize, escapeHtml, formatMinutes, plural } from "./utils.js";
 
 // get a short summary sentence built from the real task data
 function getProductivityMessage(total, pending, overdue) {
@@ -35,13 +35,10 @@ function getProductivityMessage(total, pending, overdue) {
     return "Everything is done. Enjoy the quiet.";
   }
 
-  const dueToday = app.tasks.filter(function (task) {
-    return isDueToday(task) && task.status !== "completed";
-  }).length;
   const inProgress = app.tasks.filter(function (task) {
     return task.status === "inprogress";
   }).length;
-  const attention = dueToday + overdue;
+  const attention = app.tasks.filter(needsToday).length;
 
   if (attention > 0) {
     const overdueText = overdue > 0 ? `, ${overdue} of them overdue` : "";
@@ -181,7 +178,7 @@ export function renderAreas() {
 
 // tasks completed and focus minutes for the last seven days
 function getWeekActivity() {
-  const history = getFocusHistory();
+  const history = getFocusByDay();
   const days = [];
   for (let offset = 6; offset >= 0; offset--) {
     const date = new Date();
@@ -214,7 +211,7 @@ export function renderWeek() {
   } else {
     const parts = [plural(totalTasks, "task")];
     if (totalMinutes > 0) {
-      parts.push(totalMinutes + " min focus");
+      parts.push(formatMinutes(totalMinutes) + " focus");
     }
     weekSummary.textContent = parts.join(" · ");
   }
@@ -231,7 +228,7 @@ export function renderWeek() {
           peakLabelled = true;
         }
       }
-      const tip = `${day.long}: ${plural(day.tasks, "task")} completed${day.minutes > 0 ? `, ${day.minutes} min focus` : ""}`;
+      const tip = `${day.long}: ${plural(day.tasks, "task")} completed${day.minutes > 0 ? `, ${formatMinutes(day.minutes)} focus` : ""}`;
       return `
         <div class="week-day ${day.isToday ? "is-today" : ""}" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}">
           <div class="week-plot">

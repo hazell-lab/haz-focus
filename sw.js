@@ -1,6 +1,6 @@
 // service worker: lets hazfocus open without a connection
 // bump the version when the list of files changes
-const CACHE = "hazfocus-v2";
+const CACHE = "hazfocus-v3";
 const FONT_CACHE = "hazfocus-fonts-v1";
 
 const APP_FILES = [
@@ -17,11 +17,15 @@ const APP_FILES = [
   "js/dialogs.js",
   "js/dom.js",
   "js/drag.js",
+  "js/estimates.js",
   "js/filters.js",
   "js/main.js",
   "js/navigation.js",
+  "js/plan.js",
   "js/profile.js",
+  "js/quickadd.js",
   "js/render.js",
+  "js/review.js",
   "js/sessions.js",
   "js/state.js",
   "js/storage.js",

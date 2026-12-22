@@ -50,10 +50,11 @@ test("the focus shortcut opens the timer", async ({ page }) => {
 });
 
 for (const theme of ["light", "dark"]) {
-  for (const view of ["dashboard", "all", "focus", "settings"]) {
+  for (const view of ["dashboard", "all", "today", "focus", "review", "settings"]) {
     test(`no accessibility problems on ${view} in ${theme}`, async ({ page }) => {
       await openApp(page, { "HazFocus-theme": theme });
       await goTo(page, view);
+      if (view === "today") await page.click("#plan-fill");
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       const problems = results.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0].target.join(" ")})`);
       expect(problems).toEqual([]);

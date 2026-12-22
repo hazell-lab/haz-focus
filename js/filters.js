@@ -3,7 +3,7 @@ import { FILTERS_KEY, priorityOrder } from "./config.js";
 import { filterCategory, filterDue, filterPriority, filterStatus, searchInput, sortSelect } from "./dom.js";
 import { app } from "./state.js";
 import { readStorage, writeStorage } from "./storage.js";
-import { isDueToday, isOverdue, isUpcoming, needsToday } from "./tasks.js";
+import { isDueToday, isOverdue, isPlannedToday, isUpcoming, needsToday } from "./tasks.js";
 
 export let filters = {
   search: "",
@@ -54,7 +54,10 @@ export function syncFilterControls() {
 // pick tasks for the current view
 function filterByView(list) {
   if (app.view === "today") {
-    return list.filter(needsToday);
+    return list.filter(function (task) {
+      // planned tasks are in the plan above the list
+      return needsToday(task) && (isNarrowed() || !isPlannedToday(task));
+    });
   }
   if (app.view === "upcoming") {
     return list.filter(isUpcoming);
@@ -154,6 +157,11 @@ export function getVisibleTasks() {
   list = filterTasks(list);
   list = sortTasks(list);
   return list;
+}
+
+// check if a search or filter hides some tasks
+export function isNarrowed() {
+  return filters.search.trim() !== "" || hasActiveFilters();
 }
 
 // check if any filter is active

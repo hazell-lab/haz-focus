@@ -25,6 +25,7 @@ export const header = document.querySelector(".header");
 export const content = document.getElementById("content");
 
 // dashboard elements
+export const hero = document.getElementById("hero");
 export const dashboardSection = document.getElementById("dashboard-section");
 export const statToday = document.getElementById("stat-today");
 export const statCompleted = document.getElementById("stat-completed");
@@ -90,6 +91,9 @@ export const categoryInput = document.getElementById("task-category");
 export const priorityInput = document.getElementById("task-priority");
 export const dueInput = document.getElementById("task-due");
 export const statusInput = document.getElementById("task-status");
+export const estimateInput = document.getElementById("task-estimate");
+export const estimateTip = document.getElementById("estimate-tip");
+export const planTodayInput = document.getElementById("task-plan");
 export const titleError = document.getElementById("title-error");
 export const dueError = document.getElementById("due-error");
 export const submitBtn = document.getElementById("submit-btn");
@@ -106,6 +110,34 @@ export const confirmCancelBtn = document.getElementById("confirm-cancel-btn");
 // toast container
 export const toastContainer = document.getElementById("toast-container");
 
+// quick add elements
+export const quickAddForm = document.getElementById("quick-add");
+export const quickAddInput = document.getElementById("quick-input");
+export const quickAddPreview = document.getElementById("quick-preview");
+
+// plan my day elements
+export const planView = document.getElementById("plan-view");
+export const planTimeSelect = document.getElementById("plan-time");
+export const planBar = document.getElementById("plan-bar");
+export const planSummary = document.getElementById("plan-summary");
+export const planList = document.getElementById("plan-list");
+export const planFillBtn = document.getElementById("plan-fill");
+export const planClearBtn = document.getElementById("plan-clear");
+export const planAddRow = document.getElementById("plan-add-row");
+export const planAddSelect = document.getElementById("plan-add-select");
+export const planAddBtn = document.getElementById("plan-add-btn");
+export const planLeftover = document.getElementById("plan-leftover");
+export const planLeftoverText = document.getElementById("plan-leftover-text");
+export const planLive = document.getElementById("plan-live");
+
+// weekly review elements
+export const reviewView = document.getElementById("review-view");
+export const reviewRange = document.getElementById("review-range");
+export const reviewPrev = document.getElementById("review-prev");
+export const reviewNext = document.getElementById("review-next");
+export const reviewBody = document.getElementById("review-body");
+
+// focus timer elements
 export const focusView = document.getElementById("focus-view");
 export const modeButtons = document.querySelectorAll(".mode-btn");
 export const ringProgress = document.getElementById("ring-progress");
