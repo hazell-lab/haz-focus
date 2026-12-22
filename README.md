@@ -60,13 +60,13 @@ They show the sample tasks. The other views and themes are in [`docs/screens`](d
 - **Installable app (PWA)**: add it to your home screen or desktop; it opens offline after the first visit, and a shortcut opens straight to the focus timer
 - **Sample tasks** on the first visit, including a few finished earlier in the week with sample focus time, so the chart and the weekly review have something to show. That focus time goes away with the sample tasks
 - A clock face on the dashboard and Today: the hours around now, with your planned tasks at their times
-- Light and dark themes (pale mineral and deep green), toast notifications, empty states
+- Light and dark themes (pale mineral and black), toast notifications, empty states
 - Responsive design with a bottom tab bar, swipeable board lanes and bottom-sheet dialogs on phones
 - Respects reduced-motion preferences
 
 ## Design
 
-The design is built around time, and time always looks the same: marigold on a deep green clock face (`#f6b61e` on `#123d2f`). On the dashboard and Today it is a line of real hours, where each planned task takes the time it needs. On Focus it is a kitchen timer, where a 25 minute session fills 25 minutes of the dial.
+The design is built around time, and time always looks the same: marigold on a dark clock face (`#f6b61e`, on deep green in the light theme and on near black in the dark one). On the dashboard and Today it is a line of real hours, where each planned task takes the time it needs. On Focus it is a kitchen timer, where a 25 minute session fills 25 minutes of the dial.
 
 Everything around the clock face stays quiet: pale mineral backgrounds, flat surfaces without shadows, and lists set like a timetable with days and times on the left. There is one type family, Archivo, with its narrow width for the clock and headings. Red is kept only for overdue and high-priority status, and amber text marks time that ran over a plan. All colour tokens live at the top of `css/style.css`, and the main pages are checked for contrast in both themes by the automated tests. 
 

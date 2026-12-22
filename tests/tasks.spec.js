@@ -129,6 +129,38 @@ test("the theme fades as a whole and quick clicks end on the right one", async (
   expect(errors).toEqual([]);
 });
 
+test("the browser bar has the colour of the chosen theme", async ({ page }) => {
+  // a phone set to light with the app in dark
+  await page.emulateMedia({ colorScheme: "light" });
+  await openApp(page, { "HazFocus-theme": "light" });
+  const matches = () => page.evaluate(() => {
+    const bar = [...document.querySelectorAll('meta[name="theme-color"]')].find((meta) => matchMedia(meta.media).matches);
+    const probe = document.createElement("i");
+    probe.style.color = bar.content;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color === getComputedStyle(document.body).backgroundColor;
+  });
+  await expect.poll(matches).toBe(true);
+  await page.click("#theme-btn");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(matches).toBe(true);
+  await page.goto("./case-study.html");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(matches).toBe(true);
+});
+
+test("dark mode is black and its switches show their state", async ({ page }) => {
+  await openApp(page, { "HazFocus-theme": "dark" });
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await goTo(page, "settings");
+  const track = page.locator("#theme-switch");
+  await expect(track).toHaveClass(/\bon\b/);
+  await expect(track).toHaveCSS("background-color", "rgb(240, 240, 238)");
+  await expect(track.locator(".switch-knob")).toHaveCSS("background-color", "rgb(10, 10, 10)");
+});
+
 test("the theme switch is remembered", async ({ page }) => {
   await openApp(page, { "HazFocus-theme": "light" });
   await page.click("#theme-btn");
@@ -174,7 +206,7 @@ test("controls are at least 44px to tap on a phone", async ({ page, isMobile }) 
   test.skip(!isMobile, "touch screens only");
   await openApp(page);
   const controls = {
-    all: ["#menu-btn", "#theme-btn", "#search-input", "#filter-toggle", ".check", ".move-select", ".action-edit", ".action-delete"],
+    all: ["#menu-btn", "#theme-btn", "#search-input", "#filter-toggle", ".check", ".move-select", ".action-edit", ".action-delete", ".footer a >> nth=0", ".footer a >> nth=1", ".footer a >> nth=2"],
     focus: [".mode-btn", "#timer-reset", "#focus-task-select", "#immersive-btn"],
     today: ["#quick-input", "#quick-add .btn", "#plan-time", "#plan-add-select", "#plan-add-btn", ".action-plan", "#plan-fill", '[data-plan="focus"]', '[data-plan="down"]', '[data-plan="remove"]'],
     review: ["#review-prev"],

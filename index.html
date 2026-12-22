@@ -19,7 +19,7 @@
   <link rel="canonical" href="https://hazell-lab.github.io/haz-focus/">
 
   <meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c1511" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>Dashboard | HazFocus</title>
 
   <!-- favicon -->
@@ -75,6 +75,12 @@
       var savedTheme = localStorage.getItem("HazFocus-theme");
       if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
         document.documentElement.setAttribute("data-theme", "dark");
+      }
+      // the browser bar on phones follows the chosen theme, not the phone's own setting
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+          meta.content = savedTheme === "dark" ? "#000000" : "#eef2ee";
+        });
       }
     } catch (error) {}
   </script>

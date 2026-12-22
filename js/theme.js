@@ -10,6 +10,10 @@ let latestFade = null;
 export function applyTheme(theme) {
   currentTheme = theme;
   document.documentElement.setAttribute("data-theme", theme);
+  // the browser bar on phones, the same as --bg in style.css
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+    meta.content = theme === "dark" ? "#000000" : "#eef2ee";
+  });
 
   if (theme === "dark") {
     themeIcon.setAttribute("href", "#i-sun");
