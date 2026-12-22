@@ -2161,9 +2161,10 @@ label.setting-title {
     width: 100%;
   }
 
+  /* start from nothing, the default width of an input depends on the font */
   .name-field input {
     flex: 1;
-    width: auto;
+    width: 0;
     min-width: 0;
   }
 
