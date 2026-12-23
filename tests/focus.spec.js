@@ -1,9 +1,12 @@
 // the pomodoro focus timer, using a fake clock so tests do not wait 25 minutes
 const { test, expect } = require("@playwright/test");
-const { openApp, goTo, localDate } = require("./helpers");
+const { openApp, goTo } = require("./helpers");
+
+// a fixed morning, so a session never runs past midnight when the tests start late in the day
+const TODAY = "2026-10-14";
 
 test.beforeEach(async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: new Date(TODAY + "T10:00:00") });
 });
 
 test("start, pause and reset", async ({ page }) => {
@@ -33,7 +36,7 @@ test("a finished session is counted and a break follows", async ({ page }) => {
   await expect(page.locator("#timer-label")).toHaveText(/short break/i);
   await expect(page.locator("#focus-today")).toHaveText("Today: 1 session · 25 min focused");
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-history")));
-  expect(history[localDate(0)]).toBe(25);
+  expect(history[TODAY]).toBe(25);
 });
 
 test("a long break comes after the fourth focus session", async ({ page }) => {
@@ -99,7 +102,7 @@ test("a finished session is saved on the task and shown on its card", async ({ p
   await page.click("#timer-toggle");
   await page.clock.fastForward("25:01");
   await expect(page.locator("#focus-task-time")).toHaveText("25 min focused on this task so far");
-  expect(await savedSessions(page)).toMatchObject([{ taskId: 1, category: "study", date: localDate(0), minutes: 25 }]);
+  expect(await savedSessions(page)).toMatchObject([{ taskId: 1, category: "study", date: TODAY, minutes: 25 }]);
 
   // still there after a reload
   await page.reload();

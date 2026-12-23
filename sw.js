@@ -1,6 +1,6 @@
 // service worker: lets hazfocus open without a connection
 // bump the version when the list of files changes
-const CACHE = "hazfocus-v9";
+const CACHE = "hazfocus-v10";
 const FONT_CACHE = "hazfocus-fonts-v1";
 
 const APP_FILES = [
