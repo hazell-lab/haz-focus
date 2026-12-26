@@ -25,7 +25,10 @@ test.describe("quick add", () => {
     ["#co Fix header wednesday", { title: "Fix header", dueDate: day(21), category: "coding" }],
     ["Monday meeting notes", { title: "Monday meeting notes", dueDate: "" }],
     ["Read chapter 31/2 #unknown !soon", { title: "Read chapter 31/2 #unknown !soon", dueDate: "" }],
-    ["Tomorrow", { title: "Tomorrow", dueDate: "" }]
+    ["Tomorrow", { title: "Tomorrow", dueDate: "" }],
+    ["Submit form thurs", { title: "Submit form", dueDate: day(15) }],
+    ["Book flights 4 sept", { title: "Book flights", dueDate: "2027-09-04" }],
+    ["Run marathon 10", { title: "Run marathon 10", dueDate: "" }]
   ]) {
     test(`understands "${line}"`, async ({ page }) => {
       await openOnWednesday(page, []);
@@ -125,6 +128,14 @@ test("the plan can be reordered with the keyboard, finished and emptied", async 
   await page.click("#plan-clear");
   await expect(planTitles(page)).toHaveText(["Overdue"]);
   expect(await savedTasks(page)).toHaveLength(5);
+});
+
+test("tasks planned on two devices with the same place can still be reordered", async ({ page }) => {
+  const planned = { status: "todo", plannedFor: day(14), planOrder: 1 };
+  await openOnWednesday(page, [{ id: 1, title: "First task", ...planned }, { id: 2, title: "Second task", ...planned }]);
+  await goTo(page, "today");
+  await page.click('[data-plan="down"][data-id="1"]');
+  await expect(planTitles(page)).toHaveText(["Second task", "First task"]);
 });
 
 test("a due task moves from the list into the plan", async ({ page }) => {

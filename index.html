@@ -138,37 +138,37 @@
       <nav class="nav" aria-label="main navigation">
         <button type="button" class="nav-item active" data-view="dashboard">
           <svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>
-          <span class="nav-label">Dashboard</span>
+          <span>Dashboard</span>
           <kbd class="nav-key" aria-hidden="true">1</kbd>
         </button>
         <button type="button" class="nav-item" data-view="all">
           <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
-          <span class="nav-label">All tasks</span>
+          <span>All tasks</span>
           <span class="nav-count" id="nav-count-all">0</span>
         </button>
         <button type="button" class="nav-item" data-view="today">
           <svg class="icon" aria-hidden="true"><use href="#i-today"/></svg>
-          <span class="nav-label">Today</span>
+          <span>Today</span>
           <span class="nav-count" id="nav-count-today">0</span>
         </button>
         <button type="button" class="nav-item" data-view="upcoming">
           <svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg>
-          <span class="nav-label">Upcoming</span>
+          <span>Upcoming</span>
           <span class="nav-count" id="nav-count-upcoming">0</span>
         </button>
         <button type="button" class="nav-item" data-view="completed">
           <svg class="icon" aria-hidden="true"><use href="#i-done"/></svg>
-          <span class="nav-label">Completed</span>
+          <span>Completed</span>
           <span class="nav-count" id="nav-count-completed">0</span>
         </button>
         <button type="button" class="nav-item" data-view="focus">
           <svg class="icon" aria-hidden="true"><use href="#i-focus"/></svg>
-          <span class="nav-label">Focus</span>
+          <span>Focus</span>
           <span class="nav-timer" id="nav-timer" hidden></span>
         </button>
         <button type="button" class="nav-item" data-view="review">
           <svg class="icon" aria-hidden="true"><use href="#i-review"/></svg>
-          <span class="nav-label">Weekly review</span>
+          <span>Weekly review</span>
         </button>
       </nav>
 
@@ -178,27 +178,27 @@
         <div class="category-list">
           <button type="button" class="category-item" data-category="personal">
             <span class="category-dot dot-personal"></span>
-            <span class="nav-label">Personal</span>
+            <span>Personal</span>
             <span class="nav-count" data-category-count="personal">0</span>
           </button>
           <button type="button" class="category-item" data-category="study">
             <span class="category-dot dot-study"></span>
-            <span class="nav-label">Study</span>
+            <span>Study</span>
             <span class="nav-count" data-category-count="study">0</span>
           </button>
           <button type="button" class="category-item" data-category="work">
             <span class="category-dot dot-work"></span>
-            <span class="nav-label">Work</span>
+            <span>Work</span>
             <span class="nav-count" data-category-count="work">0</span>
           </button>
           <button type="button" class="category-item" data-category="coding">
             <span class="category-dot dot-coding"></span>
-            <span class="nav-label">Coding</span>
+            <span>Coding</span>
             <span class="nav-count" data-category-count="coding">0</span>
           </button>
           <button type="button" class="category-item" data-category="fitness">
             <span class="category-dot dot-fitness"></span>
-            <span class="nav-label">Fitness</span>
+            <span>Fitness</span>
             <span class="nav-count" data-category-count="fitness">0</span>
           </button>
         </div>
@@ -208,7 +208,7 @@
       <div class="sidebar-bottom">
         <button type="button" class="nav-item" data-view="settings">
           <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
-          <span class="nav-label">Settings</span>
+          <span>Settings</span>
         </button>
         <div class="profile" hidden>
           <span class="avatar" id="profile-avatar" aria-hidden="true"></span>
@@ -244,7 +244,7 @@
           </button>
           <button type="button" class="btn btn-primary" id="add-task-btn" aria-label="New task" aria-keyshortcuts="n" title="New task (N)">
             <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
-            <span class="btn-text">New task</span>
+            <span>New task</span>
           </button>
         </div>
       </header>
@@ -326,7 +326,7 @@
         <section class="dashboard" id="dashboard-section" aria-label="dashboard overview">
           <div class="overview-grid">
             <!-- agenda for the next seven days, then the days before -->
-            <div class="agenda-col">
+            <div>
               <div class="section-head">
                 <h2 class="section-title">Agenda</h2>
                 <button type="button" class="link-btn" data-goto="upcoming">
@@ -357,7 +357,7 @@
             </div>
 
             <!-- numbers and areas -->
-            <div class="overview-stats">
+            <div>
               <dl class="stats">
                 <div class="stat">
                   <dt>Open</dt>
@@ -468,7 +468,7 @@
 
         <!-- kanban board -->
         <section class="board" id="board-view" aria-label="kanban board">
-          <div class="column" data-column="todo">
+          <div class="column">
             <div class="column-header">
               <h2 class="column-title"><span class="column-dot dot-todo"></span>To do</h2>
               <span class="column-count" id="column-count-todo">0</span>
@@ -476,7 +476,7 @@
             <div class="task-list" id="list-todo" data-status="todo"></div>
           </div>
 
-          <div class="column" data-column="inprogress">
+          <div class="column">
             <div class="column-header">
               <h2 class="column-title"><span class="column-dot dot-inprogress"></span>In progress</h2>
               <span class="column-count" id="column-count-inprogress">0</span>
@@ -484,7 +484,7 @@
             <div class="task-list" id="list-inprogress" data-status="inprogress"></div>
           </div>
 
-          <div class="column" data-column="completed">
+          <div class="column">
             <div class="column-header">
               <h2 class="column-title"><span class="column-dot dot-completed"></span>Completed</h2>
               <span class="column-count" id="column-count-completed">0</span>
@@ -567,7 +567,7 @@
 
         <!-- settings -->
         <section class="settings" id="settings-view" aria-label="settings" hidden>
-          <div class="settings-group">
+          <div>
             <h2 class="settings-heading">Profile</h2>
             <form class="setting-row" id="name-form" novalidate>
               <div>
@@ -581,7 +581,7 @@
             </form>
           </div>
 
-          <div class="settings-group">
+          <div>
             <h2 class="settings-heading">Appearance</h2>
             <div class="setting-row">
               <div>
@@ -594,7 +594,7 @@
             </div>
           </div>
 
-          <div class="settings-group">
+          <div>
             <h2 class="settings-heading">Focus timer</h2>
             <div class="setting-row">
               <div>
@@ -628,7 +628,7 @@
           </div>
 
           <!-- hidden until a supabase project is set in js/cloud-config.js -->
-          <div class="settings-group" id="account-section" hidden>
+          <div id="account-section" hidden>
             <h2 class="settings-heading">Account</h2>
             <div class="setting-row">
               <div class="setting-text">
@@ -658,7 +658,7 @@
             </div>
           </div>
 
-          <div class="settings-group">
+          <div>
             <h2 class="settings-heading">Data</h2>
             <div class="setting-row">
               <div>
@@ -691,7 +691,7 @@
             </div>
           </div>
 
-          <div class="settings-group">
+          <div>
             <h2 class="settings-heading">Keyboard shortcuts</h2>
             <dl class="shortcuts">
               <div><dt><kbd>N</kbd></dt><dd>New task</dd></div>
@@ -725,22 +725,22 @@
   <nav class="tabbar" aria-label="quick navigation">
     <button type="button" class="nav-item tab" data-view="dashboard">
       <svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>
-      <span class="nav-label">Home</span>
+      <span>Home</span>
     </button>
     <button type="button" class="nav-item tab" data-view="today">
       <svg class="icon" aria-hidden="true"><use href="#i-today"/></svg>
-      <span class="nav-label">Today</span>
+      <span>Today</span>
     </button>
     <button type="button" class="tab-add" id="mobile-add-btn" aria-label="add task">
       <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
     </button>
     <button type="button" class="nav-item tab" data-view="focus">
       <svg class="icon" aria-hidden="true"><use href="#i-focus"/></svg>
-      <span class="nav-label">Focus</span>
+      <span>Focus</span>
     </button>
     <button type="button" class="nav-item tab" data-view="all">
       <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
-      <span class="nav-label">All</span>
+      <span>All</span>
     </button>
   </nav>
 

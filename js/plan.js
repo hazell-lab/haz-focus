@@ -147,19 +147,21 @@ export function planTask(id) {
   }
 }
 
-// swap a task with the one before or after it
+// put a task one place earlier or later
 function moveInPlan(id, step) {
   const list = getOpenPlan();
   const index = list.findIndex(function (task) { return task.id === id; });
-  const other = list[index + step];
-  if (index === -1 || !other) {
+  if (index === -1 || !list[index + step]) {
     return;
   }
-  const order = list[index].planOrder;
-  list[index].planOrder = other.planOrder;
-  other.planOrder = order;
-  markChanged(list[index]);
-  markChanged(other);
+  list.splice(index + step, 0, list.splice(index, 1)[0]);
+  // number the whole plan, tasks planned on two devices can have the same place
+  list.forEach(function (task, place) {
+    if (task.planOrder !== place + 1) {
+      task.planOrder = place + 1;
+      markChanged(task);
+    }
+  });
   saveTasks();
   renderPlan();
   planLive.textContent = `Moved to place ${index + step + 1} of ${list.length}`;

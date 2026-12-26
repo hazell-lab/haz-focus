@@ -79,7 +79,8 @@ import {
   selectCategory,
   setView
 } from "./navigation.js";
-import { FOCUS_SESSIONS_KEY, TASKS_KEY } from "./config.js";
+import { FOCUS_KEY, FOCUS_SESSIONS_KEY, TASKS_KEY } from "./config.js";
+import { getTodayString } from "./dates.js";
 import { setupDay } from "./day.js";
 import { setupPlan } from "./plan.js";
 import { handleNameSubmit, showGreeting, showUserName } from "./profile.js";
@@ -90,7 +91,15 @@ import { loadSessions } from "./sessions.js";
 import { app } from "./state.js";
 import { getSampleTasks, loadTasks, normalizeTask, saveTasks } from "./tasks.js";
 import { loadTheme, toggleTheme } from "./theme.js";
-import { loadFocus, resetTimer, setImmersive, setupFocusListeners, toggleTimer } from "./timer.js";
+import {
+  followOtherTab,
+  loadFocus,
+  resetTimer,
+  setImmersive,
+  setupFocusListeners,
+  toggleTimer,
+  updateTimerDisplay
+} from "./timer.js";
 import { showToast } from "./toast.js";
 
 // add all event listeners
@@ -335,17 +344,36 @@ function init() {
     } else if (event.key === FOCUS_SESSIONS_KEY) {
       loadSessions();
       renderApp();
+    } else if (event.key === FOCUS_KEY) {
+      followOtherTab();
     }
   });
 
   // refresh dates when the user comes back to the tab,
   // so "due today" and "overdue" stay correct after midnight
+  let shownDay = getTodayString();
+  function refreshDates() {
+    shownDay = getTodayString();
+    showGreeting();
+    renderApp();
+    updateTimerDisplay();
+  }
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
-      showGreeting();
-      renderApp();
+      refreshDates();
     }
   });
+  // also when the page stays open all day
+  setInterval(function () {
+    if (document.hidden) {
+      return;
+    }
+    if (shownDay === getTodayString()) {
+      showGreeting();
+    } else {
+      refreshDates();
+    }
+  }, 60000);
 }
 
 init();

@@ -13,7 +13,7 @@ const MAX_ESTIMATE = 24 * 60;
 
 const priorityWords = { h: "high", high: "high", m: "medium", med: "medium", medium: "medium", l: "low", low: "low" };
 const weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 // #study, also shortened like #stu when only one category fits
 function readCategory(word) {
@@ -37,11 +37,14 @@ function readEstimate(word) {
   return minutes > 0 && minutes <= MAX_ESTIMATE ? minutes : 0;
 }
 
+// the place of a day or month in its list, also shortened to three letters or more, -1 when it is another word
+function findName(names, word) {
+  return word.length < 3 ? -1 : names.findIndex(function (name) { return name.startsWith(word); });
+}
+
 // the next monday, tuesday and so on, never today
 function readWeekday(word) {
-  const index = weekdays.findIndex(function (day) {
-    return word === day || word === day.slice(0, 3) || (word.length === 4 && day.startsWith(word));
-  });
+  const index = findName(weekdays, word);
   if (index === -1) {
     return "";
   }
@@ -88,16 +91,16 @@ function readDate(words) {
 
   // 25 dec or dec 25
   const pair = [[before, last], [last, before]].find(function (item) {
-    return /^\d{1,2}$/.test(item[0]) && /^[a-z]{3,9}$/.test(item[1]) && months.includes(item[1].slice(0, 3));
+    return /^\d{1,2}$/.test(item[0]) && findName(months, item[1]) !== -1;
   });
   if (pair) {
-    return { date: readDayMonth(Number(pair[0]), months.indexOf(pair[1].slice(0, 3))), used: 2 };
+    return { date: readDayMonth(Number(pair[0]), findName(months, pair[1])), used: 2 };
   }
   return { date: "", used: 0 };
 }
 
 // split one line into the parts of a task
-export function parseQuickAdd(text) {
+function parseQuickAdd(text) {
   const result = { title: "", category: "", priority: "", dueDate: "", estimate: 0 };
   let words = text.trim().split(/\s+/).filter(Boolean).filter(function (word) {
     if (word[0] === "#" && readCategory(word)) {

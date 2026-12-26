@@ -1,7 +1,7 @@
 // downloading and restoring a backup file
 import { getSyncWarning } from "./account.js";
 import { NAME_KEY, THEME_KEY } from "./config.js";
-import { getTodayString } from "./dates.js";
+import { getTodayString, isDay } from "./dates.js";
 import { openConfirm } from "./dialogs.js";
 import { importInput } from "./dom.js";
 import { cleanDayMinutes, getDayMinutes, setDayMinutes } from "./plan.js";
@@ -83,7 +83,7 @@ function readBackup(data) {
   if (data.focusHistory && typeof data.focusHistory === "object" && !Array.isArray(data.focusHistory)) {
     Object.keys(data.focusHistory).forEach(function (key) {
       const minutes = Number(data.focusHistory[key]);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(key) && minutes > 0) {
+      if (isDay(key) && minutes > 0) {
         history[key] = Math.round(minutes);
       }
     });
