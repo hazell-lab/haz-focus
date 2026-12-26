@@ -83,6 +83,28 @@ test("broken saved data does not break the app", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("dates that are not real dates are left out", async ({ page }) => {
+  const errors = await openApp(page, {
+    "HazFocus-tasks": [{ id: 1, title: "Odd dates", status: "todo", dueDate: "soon", createdAt: 5 }]
+  });
+  await expect(page.locator('.task-card[data-id="1"]')).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Invalid Date");
+  expect((await savedTasks(page))[0].title).toBe("Odd dates");
+  expect(errors).toEqual([]);
+});
+
+test("the date and greeting keep up while the page stays open", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-14T11:30:00") });
+  await openApp(page, { "HazFocus-tasks": [{ id: 1, title: "Due later", status: "todo", dueDate: "2026-10-15" }] });
+  await expect(page.locator("#greeting-text")).toHaveText("Good morning");
+  await expect(page.locator("#nav-count-today")).toHaveText("0");
+  await page.clock.fastForward("01:00:00");
+  await expect(page.locator("#greeting-text")).toHaveText("Good afternoon");
+  await page.clock.fastForward("12:00:00");
+  await expect(page.locator("#current-date")).toContainText("15 October");
+  await expect(page.locator("#nav-count-today")).toHaveText("1");
+});
+
 test("the page never scrolls sideways", async ({ page, isMobile }) => {
   await openApp(page);
   for (const width of isMobile ? [320, 412] : [1440]) {

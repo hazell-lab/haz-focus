@@ -59,7 +59,7 @@ function renderEstimates(week) {
   const compared = getComparedTasks(week.finished);
   if (compared.length === 0) {
     return `
-      <section class="review-part review-estimates">
+      <section class="review-part">
         <h3 class="section-title">Planned and real time</h3>
         <p class="review-empty">Give a task an estimate, focus on it with the timer and finish it. The comparison shows up here.</p>
       </section>`;
@@ -80,7 +80,7 @@ function renderEstimates(week) {
     .join("");
   const without = week.finished.length - compared.length;
   return `
-    <section class="review-part review-estimates">
+    <section class="review-part">
       <h3 class="section-title">Planned and real time</h3>
       <p class="review-lede">${compared.length === 1 ? "This task" : "These tasks"} took ${describePace(getPace(compared))}.</p>
       <ul class="compare-list">${rows}</ul>

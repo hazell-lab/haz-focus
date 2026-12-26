@@ -5,7 +5,6 @@ import {
   daysFromToday,
   formatDate,
   formatShortDate,
-  getTodayString,
   headingDate,
   shortDayDate
 } from "./dates.js";
@@ -21,9 +20,7 @@ function describeDue(task) {
   if (!task.dueDate) {
     return "";
   }
-  const today = new Date(getTodayString());
-  const due = new Date(task.dueDate);
-  const days = Math.round((due - today) / 86400000);
+  const days = daysFromToday(task.dueDate);
 
   if (days === 0) {
     return "Today";

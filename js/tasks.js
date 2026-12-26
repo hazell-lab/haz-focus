@@ -1,6 +1,6 @@
 // the task list: samples, saving, loading and rules
 import { categories, priorityOrder, statuses, SYNC_KEY, TASKS_KEY } from "./config.js";
-import { addDays, getTodayString } from "./dates.js";
+import { addDays, getTodayString, isDay } from "./dates.js";
 import { saveSessions } from "./sessions.js";
 import { app } from "./state.js";
 import { readStorage, removeStorage, writeStorage } from "./storage.js";
@@ -212,7 +212,7 @@ export function normalizeTask(task, index) {
     description: String(task.description || ""),
     category: categories.includes(task.category) ? task.category : "personal",
     priority: priorityOrder[task.priority] ? task.priority : "medium",
-    dueDate: typeof task.dueDate === "string" ? task.dueDate : "",
+    dueDate: isDay(task.dueDate) ? task.dueDate : "",
     status: statuses.includes(task.status) ? task.status : "todo",
     createdAt: task.createdAt || getTodayString(),
     // only kept when known, older tasks have no completion date
@@ -220,7 +220,7 @@ export function normalizeTask(task, index) {
     // minutes it should take, 0 without an estimate
     estimate: Math.min(Math.max(Math.round(Number(task.estimate)) || 0, 0), 24 * 60),
     // the day it is planned for and its place in that day
-    plannedFor: /^\d{4}-\d{2}-\d{2}$/.test(task.plannedFor) ? task.plannedFor : "",
+    plannedFor: isDay(task.plannedFor) ? task.plannedFor : "",
     planOrder: Number(task.planOrder) || 0,
     // when it was last changed, blank for tasks saved before this was recorded
     updatedAt: typeof task.updatedAt === "string" && !Number.isNaN(Date.parse(task.updatedAt)) ? task.updatedAt : ""

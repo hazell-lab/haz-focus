@@ -136,8 +136,7 @@ haz-focus/
 └── docs/
     ├── sync.md            # setting up and understanding sync
     ├── demo.gif
-    ├── screenshot.png
-    └── screens/
+    └── screens/           # the pictures in this file
 ```
 
 ## Setup

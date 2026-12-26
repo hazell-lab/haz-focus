@@ -2,7 +2,7 @@
 import { completeTask } from "./actions.js";
 import { canNotify, notifySessionEnd, playChime, toggleNotifications, unlockAudio } from "./alerts.js";
 import { FOCUS_HISTORY_KEY, FOCUS_KEY, FOCUS_LOG_KEY, FOCUS_SETTINGS_KEY, priorityOrder } from "./config.js";
-import { formatDateInput, getTodayString } from "./dates.js";
+import { formatDateInput, getTodayString, isDay } from "./dates.js";
 import {
   cycleDots,
   focusMinutesInput,
@@ -54,6 +54,9 @@ let focusState = {
 };
 let focusLog = { date: "", sessions: 0, minutes: 0 };
 let timerInterval = null;
+// the tab where start was pressed ends the session, it can play the sound. the others wait a moment
+let isStarter = false;
+const STARTER_HEAD_START = 1000;
 
 // length of a mode in milliseconds
 function getModeLength(mode) {
@@ -77,7 +80,7 @@ function formatClock(ms) {
 }
 
 // keep a whole number inside a range
-export function clampMinutes(value, max, fallback) {
+function clampMinutes(value, max, fallback) {
   const number = Math.round(Number(value));
   if (!Number.isFinite(number) || number < 1) {
     return fallback;
@@ -110,9 +113,8 @@ export function cleanFocusSettings(data) {
   };
 }
 
-export function loadFocus() {
-  focusSettings = cleanFocusSettings(readJson(FOCUS_SETTINGS_KEY));
-
+// today's finished sessions
+function readFocusLog() {
   const log = readJson(FOCUS_LOG_KEY);
   if (log && log.date === getTodayString()) {
     focusLog = {
@@ -123,14 +125,10 @@ export function loadFocus() {
   } else {
     focusLog = { date: getTodayString(), sessions: 0, minutes: 0 };
   }
+}
 
-  // keep today's minutes in the history as well
-  const history = getFocusHistory();
-  if (focusLog.minutes > (history[focusLog.date] || 0)) {
-    history[focusLog.date] = focusLog.minutes;
-    writeStorage(FOCUS_HISTORY_KEY, JSON.stringify(history));
-  }
-
+// the session that is set up, running or paused
+function readFocusState() {
   const state = readJson(FOCUS_KEY);
   if (state && modeLabels[state.mode] && ["idle", "running", "paused"].includes(state.status)) {
     focusState = {
@@ -147,6 +145,20 @@ export function loadFocus() {
         : []
     };
   }
+}
+
+export function loadFocus() {
+  focusSettings = cleanFocusSettings(readJson(FOCUS_SETTINGS_KEY));
+  readFocusLog();
+
+  // keep today's minutes in the history as well
+  const history = getFocusHistory();
+  if (focusLog.minutes > (history[focusLog.date] || 0)) {
+    history[focusLog.date] = focusLog.minutes;
+    writeStorage(FOCUS_HISTORY_KEY, JSON.stringify(history));
+  }
+
+  readFocusState();
 
   if (focusState.status === "idle") {
     focusState.remaining = getModeLength(focusState.mode);
@@ -163,6 +175,27 @@ export function loadFocus() {
     }
   }
   updateTimerDisplay();
+}
+
+// another tab used the timer, show the same here
+export function followOtherTab() {
+  stopTicking();
+  isStarter = false;
+  focusSettings = cleanFocusSettings(readJson(FOCUS_SETTINGS_KEY));
+  syncFocusSettingControls();
+  readFocusLog();
+  readFocusState();
+  if (focusState.status === "running") {
+    startTicking();
+  }
+  updateTimerDisplay();
+  renderFocusTasks();
+}
+
+// true when another tab already ended or changed the session that runs here
+function isChangedElsewhere() {
+  const saved = readJson(FOCUS_KEY);
+  return Boolean(saved) && (saved.status !== "running" || saved.endsAt !== focusState.endsAt);
 }
 
 // use the timer settings and history from a backup
@@ -191,18 +224,17 @@ export function getFocusHistory() {
   const clean = {};
   Object.keys(saved).forEach(function (key) {
     const minutes = Number(saved[key]);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(key) && minutes > 0) {
+    if (isDay(key) && minutes > 0) {
       clean[key] = minutes;
     }
   });
   return clean;
 }
 
-// add finished focus minutes to today, only the last 60 days are kept
-function addFocusHistory(minutes) {
+// add finished focus minutes to a day, only the last 60 days are kept
+function addFocusHistory(day, minutes) {
   const history = getFocusHistory();
-  const today = getTodayString();
-  history[today] = (history[today] || 0) + minutes;
+  history[day] = (history[day] || 0) + minutes;
 
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - 60);
@@ -246,6 +278,11 @@ function handleDurationChange() {
 
 // start, pause or resume
 export function toggleTimer() {
+  // the time is already up, count it instead of pausing at zero
+  if (focusState.status === "running" && getRemaining() === 0) {
+    completeSession();
+    return;
+  }
   if (focusState.status === "running") {
     focusState.remaining = getRemaining();
     focusState.status = "paused";
@@ -259,6 +296,7 @@ export function toggleTimer() {
     }
     focusState.endsAt = Date.now() + focusState.remaining;
     focusState.status = "running";
+    isStarter = true;
     unlockAudio();
     startTicking();
   }
@@ -332,18 +370,22 @@ function finishSession(completed) {
 
   if (finishedMode === "focus") {
     if (completed !== false || getRemaining() === 0) {
-      // only count focus time that really happened
-      if (focusLog.date !== getTodayString()) {
-        focusLog = { date: getTodayString(), sessions: 0, minutes: 0 };
+      // only count focus time that really happened, on the day it ended
+      const today = getTodayString();
+      const day = focusState.endsAt > 0 ? formatDateInput(new Date(focusState.endsAt)) : today;
+      if (focusLog.date !== today) {
+        focusLog = { date: today, sessions: 0, minutes: 0 };
       }
       // the length it started with, settings may have changed since
       const minutes = Math.round(focusState.length / 60000) || focusSettings.focus;
-      focusLog.sessions += 1;
-      focusLog.minutes += minutes;
+      if (day === today) {
+        focusLog.sessions += 1;
+        focusLog.minutes += minutes;
+      }
       saveFocusLog();
-      addFocusHistory(minutes);
+      addFocusHistory(day, minutes);
       countTaskTime();
-      addSessions(splitMinutes(focusState.parts, minutes), getTodayString());
+      addSessions(splitMinutes(focusState.parts, minutes), day);
     }
     focusState.done = Math.min(focusState.done + 1, SESSIONS_PER_CYCLE);
   } else if (finishedMode === "long") {
@@ -361,6 +403,10 @@ function skipSession() {
 
 // the clock reached zero
 function completeSession() {
+  if (isChangedElsewhere()) {
+    followOtherTab();
+    return;
+  }
   const finished = finishSession(true);
   // the finished time shows on the cards and in the week chart
   renderApp();
@@ -376,7 +422,8 @@ function completeSession() {
 function startTicking() {
   stopTicking();
   timerInterval = setInterval(function () {
-    if (getRemaining() === 0) {
+    const wait = isStarter ? 0 : STARTER_HEAD_START;
+    if (Date.now() >= focusState.endsAt + wait) {
       completeSession();
       return;
     }
@@ -416,7 +463,7 @@ function drawDial(remaining, total) {
 }
 
 // draw the clock, ring, buttons and labels
-function updateTimerDisplay() {
+export function updateTimerDisplay() {
   const remaining = getRemaining();
   const total = getModeLength(focusState.mode);
   const clock = formatClock(remaining);

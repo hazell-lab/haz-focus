@@ -71,7 +71,7 @@ export function updateStatistics() {
   progressPercent.textContent = percent + "%";
   progressFill.style.width = percent + "%";
   progressBar.setAttribute("aria-valuenow", percent);
-  productivityMessage.textContent = getProductivityMessage(total, pending, overdue, percent);
+  productivityMessage.textContent = getProductivityMessage(total, pending, overdue);
   statOverdueWrap.classList.toggle("has-overdue", overdue > 0);
 }
 

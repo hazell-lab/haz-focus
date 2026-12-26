@@ -14,7 +14,6 @@ export const DAY_MINUTES_KEY = "HazFocus-day-minutes";
 export const SYNC_KEY = "HazFocus-sync";
 export const CLOUD_SESSION_KEY = "HazFocus-cloud-session";
 export const CLOUD_VERIFIER_KEY = "HazFocus-cloud-verifier";
-export const DEFAULT_NAME = "";
 
 // what belongs to a person next to their tasks and focus sessions
 export const personalKeys = [NAME_KEY, FOCUS_KEY, FOCUS_SETTINGS_KEY, FOCUS_LOG_KEY, FOCUS_HISTORY_KEY, DAY_MINUTES_KEY];

@@ -1,5 +1,5 @@
 // the user's name, greeting and date
-import { DEFAULT_NAME, NAME_KEY } from "./config.js";
+import { NAME_KEY } from "./config.js";
 import { getGreeting } from "./dates.js";
 import { currentDateText, greetingText, heroName, nameInput, profileAvatar, profileName } from "./dom.js";
 import { readStorage, writeStorage } from "./storage.js";
@@ -7,8 +7,7 @@ import { showToast } from "./toast.js";
 
 // get the saved name, blank until the user sets one in settings
 export function getUserName() {
-  const saved = readStorage(NAME_KEY);
-  return saved === null ? DEFAULT_NAME : saved;
+  return readStorage(NAME_KEY) || "";
 }
 
 // get initials like ha from hazim aqil

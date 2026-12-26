@@ -1,5 +1,6 @@
 // finished focus time, saved per task so it can be compared and reviewed later
 import { categories, FOCUS_SESSIONS_KEY } from "./config.js";
+import { isDay } from "./dates.js";
 import { app } from "./state.js";
 import { readJson, writeStorage } from "./storage.js";
 import { getFocusHistory } from "./timer.js";
@@ -22,7 +23,7 @@ export function cleanSessions(list) {
   }
   return list
     .filter(function (entry) {
-      return entry && typeof entry === "object" && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && Number(entry.minutes) > 0;
+      return entry && typeof entry === "object" && isDay(entry.date) && Number(entry.minutes) > 0;
     })
     .map(function (entry) {
       const clean = {

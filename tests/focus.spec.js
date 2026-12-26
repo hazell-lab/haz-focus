@@ -162,3 +162,42 @@ test("a session that ends while the page is closed is still saved", async ({ pag
   await page.goto("./");
   await expect.poll(async () => (await savedSessions(page)).map((s) => [s.taskId, s.minutes])).toEqual([[2, 25]]);
 });
+
+test("a session that ended yesterday counts for yesterday", async ({ page }) => {
+  await openApp(page, { "HazFocus-tasks": timedTasks });
+  await goTo(page, "focus");
+  await page.click("#timer-toggle");
+  await page.goto("about:blank");
+  await page.clock.fastForward("24:00:00");
+  await page.goto("./");
+  await expect.poll(async () => (await savedSessions(page)).map((s) => [s.date, s.minutes])).toEqual([[TODAY, 25]]);
+  await goTo(page, "focus");
+  await expect(page.locator("#focus-today")).toHaveText("No focus sessions finished today yet.");
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem("HazFocus-focus-history")));
+  expect(history).toEqual({ [TODAY]: 25 });
+});
+
+test("two open tabs share one timer and count a session once", async ({ page, context }) => {
+  await openApp(page, { "HazFocus-tasks": timedTasks });
+  await goTo(page, "focus");
+  const other = await context.newPage();
+  await other.clock.install({ time: new Date(TODAY + "T10:00:00") });
+  await other.goto("./");
+  await goTo(other, "focus");
+
+  // starting and pausing in one tab shows in the other
+  await page.click("#timer-toggle");
+  await expect(other.locator("#timer-toggle-text")).toHaveText("Pause");
+  await other.click("#timer-toggle");
+  await expect(page.locator("#timer-toggle-text")).toHaveText("Resume");
+  await page.click("#timer-toggle");
+  await expect(other.locator("#timer-toggle-text")).toHaveText("Pause");
+
+  await page.clock.fastForward("25:02");
+  await other.clock.fastForward("25:02");
+  for (const tab of [page, other]) {
+    await expect(tab.locator("#timer-label")).toHaveText(/short break/i);
+    await expect(tab.locator("#focus-today")).toHaveText("Today: 1 session · 25 min focused");
+  }
+  expect((await savedSessions(page)).map((s) => s.minutes)).toEqual([25]);
+});

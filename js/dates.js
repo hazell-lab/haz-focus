@@ -1,5 +1,10 @@
 // date helpers, days are kept as yyyy-mm-dd text
 
+// check that something is a day written as yyyy-mm-dd
+export function isDay(text) {
+  return typeof text === "string" && /^\d{4}-\d{2}-\d{2}$/.test(text);
+}
+
 // turn a date object into yyyy-mm-dd
 export function formatDateInput(date) {
   const year = date.getFullYear();
@@ -22,12 +27,7 @@ export function addDays(days) {
 
 // show a friendly date like 15 oct 2026
 export function formatDate(dateString) {
-  if (!dateString) {
-    return "No due date";
-  }
-  const parts = dateString.split("-");
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  return date.toLocaleDateString("en-GB", {
+  return parseDate(dateString).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric"
@@ -48,8 +48,7 @@ export function getGreeting() {
 
 // short date for cards, like 15 nov (year only when it is not this year)
 export function formatShortDate(dateString) {
-  const parts = dateString.split("-");
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  const date = parseDate(dateString);
   const options = { day: "numeric", month: "short" };
   if (date.getFullYear() !== new Date().getFullYear()) {
     options.year = "numeric";

@@ -127,7 +127,6 @@ export function selectCategory(category) {
   window.scrollTo(0, 0);
 }
 
-// start the app
 // #focus in the address opens the timer
 export function openFromHash() {
   if (location.hash === "#focus") {
